@@ -10,6 +10,8 @@ import { Scene2Zeta } from './scenes/Scene2Zeta';
 import { Scene3BuildMap } from './scenes/Scene3BuildMap';
 import { Scene3CriticalLine } from './scenes/Scene3CriticalLine';
 import { Scene4PrimeMusic } from './scenes/Scene4PrimeMusic';
+import { Scene5Proved } from './scenes/Scene5Proved';
+import { Scene6ProofMethod } from './scenes/Scene6ProofMethod';
 import { Scene5Outro } from './scenes/Scene5Outro';
 
 export const RemotionRoot: React.FC = () => {
@@ -64,7 +66,23 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
       />
       <Composition
-        id="Scene6-Outro"
+        id="Scene6-Proved"
+        component={Scene5Proved}
+        durationInFrames={SCENE_DURATIONS.proved}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="Scene7-ProofMethod"
+        component={Scene6ProofMethod}
+        durationInFrames={SCENE_DURATIONS.proofMethod}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="Scene8-Outro"
         component={Scene5Outro}
         durationInFrames={SCENE_DURATIONS.outro}
         fps={30}

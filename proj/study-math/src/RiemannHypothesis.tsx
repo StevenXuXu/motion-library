@@ -7,6 +7,8 @@ import { Scene2Zeta } from './scenes/Scene2Zeta';
 import { Scene3BuildMap } from './scenes/Scene3BuildMap';
 import { Scene3CriticalLine } from './scenes/Scene3CriticalLine';
 import { Scene4PrimeMusic } from './scenes/Scene4PrimeMusic';
+import { Scene5Proved } from './scenes/Scene5Proved';
+import { Scene6ProofMethod } from './scenes/Scene6ProofMethod';
 import { Scene5Outro } from './scenes/Scene5Outro';
 import { SubtitleOverlay } from './components/SubtitleOverlay';
 import narration from './data/narration.json';
@@ -17,6 +19,8 @@ export const SCENE_DURATIONS = narration.sceneDurations as {
   buildMap: number;
   map: number;
   music: number;
+  proved: number;
+  proofMethod: number;
   outro: number;
 };
 export const TRANSITION_FRAMES = narration.transitionFrames;
@@ -28,6 +32,8 @@ const S3_START = S2_START + SCENE_DURATIONS.primes - TRANSITION_FRAMES;
 const S4_START = S3_START + SCENE_DURATIONS.buildMap - TRANSITION_FRAMES;
 const S5_START = S4_START + SCENE_DURATIONS.map - TRANSITION_FRAMES;
 const S6_START = S5_START + SCENE_DURATIONS.music - TRANSITION_FRAMES;
+const S7_START = S6_START + SCENE_DURATIONS.proved - TRANSITION_FRAMES;
+const S8_START = S7_START + SCENE_DURATIONS.proofMethod - TRANSITION_FRAMES;
 
 export const RiemannHypothesis: React.FC = () => {
   return (
@@ -101,10 +107,36 @@ export const RiemannHypothesis: React.FC = () => {
           timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
         />
 
+        <TransitionSeries.Sequence durationInFrames={SCENE_DURATIONS.proved}>
+          <Scene5Proved
+            durationInFrames={SCENE_DURATIONS.proved}
+            globalStartFrame={S6_START}
+            totalDurationFrames={TOTAL_DURATION_FRAMES}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={SCENE_DURATIONS.proofMethod}>
+          <Scene6ProofMethod
+            durationInFrames={SCENE_DURATIONS.proofMethod}
+            globalStartFrame={S7_START}
+            totalDurationFrames={TOTAL_DURATION_FRAMES}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
         <TransitionSeries.Sequence durationInFrames={SCENE_DURATIONS.outro}>
           <Scene5Outro
             durationInFrames={SCENE_DURATIONS.outro}
-            globalStartFrame={S6_START}
+            globalStartFrame={S8_START}
             totalDurationFrames={TOTAL_DURATION_FRAMES}
           />
         </TransitionSeries.Sequence>

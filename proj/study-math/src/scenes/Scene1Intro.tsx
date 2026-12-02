@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AbsoluteFill,
   interpolate,
@@ -6,8 +6,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import { COLORS, FONTS, SPRING_SMOOTH } from '../theme';
+import { COLORS, FONTS, SPRING_SMOOTH, SPRING_SNAPPY } from '../theme';
 import { MathStage } from '../components/MathStage';
+import { getSceneLineTimings } from '../utils/timing';
 
 const RIBBON_PRIMES = [
   2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
@@ -26,12 +27,19 @@ interface SceneProps {
 }
 
 export const Scene1Intro: React.FC<SceneProps> = ({
-  durationInFrames = 360,
+  durationInFrames = 450,
   globalStartFrame = 0,
-  totalDurationFrames = 1800,
+  totalDurationFrames = 6500,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const lines = useMemo(() => getSceneLineTimings('intro'), []);
+  const stampFrame = lines[0]
+    ? Math.round(lines[0].startFrame + (lines[0].endFrame - lines[0].startFrame) * 0.68)
+    : 95;
+  const subFrame = lines[1]?.startFrame ?? 150;
+  const questionFrame = lines[2]?.startFrame ?? Math.round(durationInFrames * 0.62);
 
   const lineHeight = interpolate(frame, [0, 45], [0, 1080], {
     extrapolateRight: 'clamp',
@@ -39,14 +47,23 @@ export const Scene1Intro: React.FC<SceneProps> = ({
 
   const badgeSpring = spring({ frame: frame - 8, fps, config: SPRING_SMOOTH });
   const titleSpring = spring({ frame: frame - 18, fps, config: SPRING_SMOOTH });
-  const subSpring = spring({ frame: frame - 42, fps, config: SPRING_SMOOTH });
+  const provedStamp = spring({
+    frame: frame - stampFrame,
+    fps,
+    config: SPRING_SNAPPY,
+  });
+  const subSpring = spring({
+    frame: frame - Math.max(36, subFrame - 12),
+    fps,
+    config: SPRING_SMOOTH,
+  });
   const questionSpring = spring({
-    frame: frame - Math.round(durationInFrames * 0.48),
+    frame: frame - Math.max(80, questionFrame - 8),
     fps,
     config: SPRING_SMOOTH,
   });
 
-  const ribbonShift = interpolate(frame, [0, durationInFrames], [0, -220]);
+  const ribbonShift = interpolate(frame, [0, durationInFrames], [0, -240]);
 
   return (
     <MathStage globalProgress={(globalStartFrame + frame) / totalDurationFrames}>
@@ -143,40 +160,98 @@ export const Scene1Intro: React.FC<SceneProps> = ({
               letterSpacing: 2,
             }}
           >
-            悬赏 100 万美元的世纪难题 · 1859
+            1859 — 2026.11 · 悬赏 100 万美元的世纪难题
           </span>
         </div>
 
         <div
           style={{
-            opacity: titleSpring,
-            transform: `scale(${0.92 + 0.08 * titleSpring}) translateY(${(1 - titleSpring) * 26}px)`,
-            fontSize: 136,
-            fontWeight: 800,
-            letterSpacing: 18,
-            paddingLeft: 18,
-            background:
-              'linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 55%, #FDE68A 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 8px 36px rgba(56, 189, 248, 0.25))',
-            lineHeight: 1.15,
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          黎曼猜想
+          <div
+            style={{
+              opacity: titleSpring,
+              transform: `scale(${0.92 + 0.08 * titleSpring}) translateY(${(1 - titleSpring) * 26}px)`,
+              fontSize: 136,
+              fontWeight: 800,
+              letterSpacing: 18,
+              paddingLeft: 18,
+              background:
+                'linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 55%, #FDE68A 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              filter: 'drop-shadow(0 8px 36px rgba(56, 189, 248, 0.25))',
+              lineHeight: 1.15,
+            }}
+          >
+            黎曼猜想
+          </div>
+
+          {/* Dramatic "PROVED 2026.11" stamp */}
+          <div
+            style={{
+              position: 'absolute',
+              right: -305,
+              top: -28,
+              opacity: provedStamp,
+              transform: `rotate(-7deg) scale(${1.35 - 0.35 * provedStamp})`,
+              padding: '12px 24px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(16, 185, 129, 0.18)',
+              border: `2.5px solid ${COLORS.harmonicGreen}`,
+              boxShadow: `0 0 36px ${COLORS.harmonicGreenGlow}, inset 0 0 18px rgba(52, 211, 153, 0.2)`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 2,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 28,
+                fontWeight: 800,
+                color: COLORS.harmonicGreen,
+                letterSpacing: 3,
+              }}
+            >
+              ✓ 已被证明
+            </span>
+            <span
+              style={{
+                fontFamily: FONTS.mono,
+                fontSize: 15,
+                fontWeight: 700,
+                color: '#A7F3D0',
+                letterSpacing: 2,
+              }}
+            >
+              LEAN VERIFIED · 2026.11
+            </span>
+          </div>
         </div>
 
         <div
           style={{
             opacity: subSpring,
             transform: `translateY(${(1 - subSpring) * 18}px)`,
-            fontSize: 34,
+            fontSize: 32,
             color: COLORS.textSecondary,
-            letterSpacing: 3,
-            marginTop: 18,
+            letterSpacing: 2,
+            marginTop: 20,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
           }}
         >
-          困住人类数学界 160 多年的「素数密码」
+          <span style={{ color: COLORS.harmonicGreen, fontWeight: 700 }}>
+            Levent Alpöge × Claude
+          </span>
+          <span style={{ color: COLORS.textMuted }}>|</span>
+          <span>跨越 167 年 · 形式化机器内核严密验证通过</span>
         </div>
 
         {/* Simple, friendly core question box */}
@@ -184,14 +259,14 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           style={{
             opacity: questionSpring,
             transform: `translateY(${(1 - questionSpring) * 24}px)`,
-            marginTop: 52,
+            marginTop: 48,
             padding: '24px 52px',
             borderRadius: 22,
             backgroundColor: 'rgba(10, 17, 36, 0.88)',
             border: '1px solid rgba(56, 189, 248, 0.42)',
             boxShadow:
               '0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.08)',
-            fontSize: 40,
+            fontSize: 38,
             fontWeight: 700,
             color: COLORS.textPrimary,
             display: 'flex',
@@ -199,8 +274,8 @@ export const Scene1Intro: React.FC<SceneProps> = ({
             gap: 14,
           }}
         >
-          <span style={{ color: COLORS.primeCyan }}>核心问题：</span>
-          <span>素数的出现，到底有没有规律？</span>
+          <span style={{ color: COLORS.primeCyan }}>先看懂核心问题：</span>
+          <span>黎曼猜想，到底在问什么？</span>
         </div>
       </AbsoluteFill>
 

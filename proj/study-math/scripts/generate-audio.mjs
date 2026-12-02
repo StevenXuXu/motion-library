@@ -21,6 +21,8 @@ const s3Start = s2Start + (d.primes - tr) / FPS;
 const s4Start = s3Start + (d.buildMap - tr) / FPS;
 const s5Start = s4Start + (d.map - tr) / FPS;
 const s6Start = s5Start + (d.music - tr) / FPS;
+const s7Start = s6Start + (d.proved - tr) / FPS;
+const s8Start = s7Start + (d.proofMethod - tr) / FPS;
 
 const CHORDS = [
   { start: s1Start, end: s2Start, freqs: [146.83, 220.0, 261.63, 329.63] }, // Dm9
@@ -28,7 +30,9 @@ const CHORDS = [
   { start: s3Start, end: s4Start, freqs: [164.81, 246.94, 293.66, 392.0] }, // Em7/9
   { start: s4Start, end: s5Start, freqs: [116.54, 174.61, 220.0, 261.63] }, // Bbmaj7
   { start: s5Start, end: s6Start, freqs: [174.61, 220.0, 261.63, 329.63] }, // Fmaj7
-  { start: s6Start, end: DURATION_SEC, freqs: [146.83, 220.0, 293.66, 329.63] }, // Dsus2
+  { start: s6Start, end: s7Start, freqs: [146.83, 220.0, 293.66, 369.99] }, // Dmaj9 (historic triumph)
+  { start: s7Start, end: s8Start, freqs: [130.81, 196.0, 261.63, 329.63] }, // Cmaj7 (analytical clarity)
+  { start: s8Start, end: DURATION_SEC, freqs: [146.83, 220.0, 293.66, 369.99] }, // Dmaj9 resolution
 ];
 
 // Sync chimes to: zero pit discovery in Scene 3 (buildMap) + all 5 zero hits in Scene 4 (map) + wave superposition in Scene 5 (music)
@@ -55,6 +59,15 @@ const waveStackSec =
       ? musicLines[3].startMs / 1000
       : s5Start + (d.music / FPS) * 0.72;
 
+const provedLines = narration.captions.filter((c) => c.scene === 'proved');
+const leanCertSec =
+  provedLines.length >= 4 ? provedLines[3].startMs / 1000 : s6Start + 18;
+const proofMethodLines = narration.captions.filter((c) => c.scene === 'proofMethod');
+const cancelMainSec =
+  proofMethodLines.length >= 5 ? proofMethodLines[4].startMs / 1000 : s7Start + 24;
+const balanceLockSec =
+  proofMethodLines.length >= 6 ? proofMethodLines[5].startMs / 1000 : s7Start + 34;
+
 const CHIMES = [
   { time: 0.4, freq: 587.33, amp: 0.08 },
   { time: s2Start + 0.3, freq: 523.25, amp: 0.07 },
@@ -73,7 +86,15 @@ const CHIMES = [
   }),
   { time: wavePreviewSec, freq: 587.33, amp: 0.08 },
   { time: waveStackSec, freq: 783.99, amp: 0.09 },
-  { time: s6Start + 0.3, freq: 880.0, amp: 0.09 },
+  // Historic proof announcement & Lean verification chimes
+  { time: s6Start + 0.35, freq: 880.0, amp: 0.11 },
+  { time: leanCertSec, freq: 1046.5, amp: 0.11 },
+  // Proof mechanism & climax lock chimes
+  { time: s7Start + 0.35, freq: 659.25, amp: 0.08 },
+  { time: cancelMainSec, freq: 880.0, amp: 0.11 },
+  { time: balanceLockSec, freq: 1174.66, amp: 0.12 },
+  // Grand finale chime
+  { time: s8Start + 0.35, freq: 1174.66, amp: 0.1 },
 ];
 
 const left = new Float32Array(TOTAL_SAMPLES);
@@ -162,5 +183,5 @@ for (let i = 0; i < TOTAL_SAMPLES; i++) {
 const outPath = path.join(ROOT, 'public/riemann-ambient.wav');
 fs.writeFileSync(outPath, buf);
 console.log(
-  `Generated 6-scene synced ambient bed: ${outPath} (${DURATION_SEC.toFixed(1)}s, ${(buf.length / 1024 / 1024).toFixed(2)} MB)`,
+  `Generated 8-scene synced ambient bed: ${outPath} (${DURATION_SEC.toFixed(1)}s, ${(buf.length / 1024 / 1024).toFixed(2)} MB)`,
 );

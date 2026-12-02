@@ -1,6 +1,14 @@
 import narration from '../data/narration.json';
 
-export type SceneId = 'intro' | 'primes' | 'buildMap' | 'map' | 'music' | 'outro';
+export type SceneId =
+  | 'intro'
+  | 'primes'
+  | 'buildMap'
+  | 'map'
+  | 'music'
+  | 'proved'
+  | 'proofMethod'
+  | 'outro';
 
 const SCENE_ORDER: SceneId[] = [
   'intro',
@@ -8,6 +16,8 @@ const SCENE_ORDER: SceneId[] = [
   'buildMap',
   'map',
   'music',
+  'proved',
+  'proofMethod',
   'outro',
 ];
 
