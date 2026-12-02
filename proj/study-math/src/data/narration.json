@@ -8,11 +8,11 @@
     "map": 599,
     "music": 1131,
     "proved": 1538,
-    "proofMethod": 1739,
+    "proofMethod": 2090,
     "outro": 782
   },
-  "totalDurationFrames": 8065,
-  "totalDurationSec": 268.833,
+  "totalDurationFrames": 8416,
+  "totalDurationSec": 280.533,
   "voice": "zh-CN-YunxiNeural",
   "captions": [
     {
@@ -216,74 +216,74 @@
       "scene": "proved"
     },
     {
-      "text": "第一步「换赛道」：不直接追无数零点，而是反过来锁死素数分布的最大误差",
+      "text": "核心其实就四招！第一招「反着查」：不逐个追无穷零点，改盯素数的波动",
       "startMs": 185750,
-      "endMs": 193382,
-      "timestampMs": 189566,
+      "endMs": 196859,
+      "timestampMs": 191304,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
-      "text": "按朗道判别法：只要素数误差被压到平方根级别，0.5 金线外就不可能有零点",
-      "startMs": 193602,
-      "endMs": 201684,
-      "timestampMs": 197643,
+      "text": "只要证明素数波动永不冲破「安全水位」，0.5 金线外就绝不可能藏着零点！",
+      "startMs": 197079,
+      "endMs": 208207,
+      "timestampMs": 202643,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
-      "text": "第二步「核心奇招」：函数域可靠求导造重数，但整数世界没法直接求导",
-      "startMs": 201904,
-      "endMs": 209639,
-      "timestampMs": 205772,
+      "text": "第二招「造放大镜」：曲线世界可以切片求导放大破绽，但整数像硬砖头切不动",
+      "startMs": 208427,
+      "endMs": 218099,
+      "timestampMs": 213263,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
-      "text": "他们用「链式西塔提升」连续抬升 m 次，每一步都挤出一份素数整除红利",
-      "startMs": 209859,
-      "endMs": 220028,
-      "timestampMs": 214944,
+      "text": "他们造出一串「接力放大镜」：信息每过一级转换器，微小破绽就放大一倍！",
+      "startMs": 218319,
+      "endMs": 228234,
+      "timestampMs": 223277,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
-      "text": "第三步「上下夹击」：定理 1、2 压上界，定理 3 托下界，庞大主项 h_main 直接抵消！",
-      "startMs": 220248,
-      "endMs": 230930,
-      "timestampMs": 225589,
+      "text": "第三招「两头夹击」：天花板下压、地板上托，算不出的超大未知数直接抵消！",
+      "startMs": 228454,
+      "endMs": 241539,
+      "timestampMs": 234996,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
-      "text": "线性收益 m 与平方代价 m² 在 m ≈ √x 达到平衡，一举把所有零点锁死在 0.5 金线上！",
-      "startMs": 231150,
-      "endMs": 242485,
-      "timestampMs": 236818,
+      "text": "第四招「找甜点」：停在最划算的黄金级数，一举锁死水位，所有零点乖乖归队！",
+      "startMs": 241759,
+      "endMs": 254208,
+      "timestampMs": 247983,
       "confidence": 1,
       "scene": "proofMethod"
     },
     {
       "text": "1859 — 2026：困扰人类 167 年的黎曼猜想，终于迎来机器确证的历史时刻",
-      "startMs": 243167,
-      "endMs": 250133,
-      "timestampMs": 246650,
+      "startMs": 254867,
+      "endMs": 261833,
+      "timestampMs": 258350,
       "confidence": 1,
       "scene": "outro"
     },
     {
       "text": "上千条定理将随之落地，全球数学家也正全力消化与精简其中的深层思想",
-      "startMs": 250353,
-      "endMs": 259982,
-      "timestampMs": 255167,
+      "startMs": 262053,
+      "endMs": 271682,
+      "timestampMs": 266867,
       "confidence": 1,
       "scene": "outro"
     },
     {
       "text": "人类直觉 × AI 攻坚 × 形式化校验：数学与科学的新纪元，已正式开启",
-      "startMs": 260202,
-      "endMs": 267903,
-      "timestampMs": 264052,
+      "startMs": 271902,
+      "endMs": 279603,
+      "timestampMs": 275752,
       "confidence": 1,
       "scene": "outro"
     }

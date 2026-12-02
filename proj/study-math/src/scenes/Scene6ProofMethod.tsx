@@ -17,35 +17,35 @@ interface SceneProps {
 }
 
 const STEPS = [
-  { num: '01', title: '问题转化 · 朗道判别法', accent: COLORS.primeCyan },
-  { num: '02', title: '核心奇招 · 链式西塔提升', accent: COLORS.zetaViolet },
-  { num: '03', title: '上下夹击 · 抵消主项 h_main', accent: COLORS.criticalGold },
-  { num: '04', title: '黄金平衡 · m ≈ √x 锁死零点', accent: COLORS.harmonicGreen },
+  { num: '第一招', title: '反着查 · 盯住安全水位', accent: COLORS.primeCyan },
+  { num: '第二招', title: '造放大镜 · 接力放大破绽', accent: COLORS.zetaViolet },
+  { num: '第三招', title: '两头夹击 · 挤掉大怪兽', accent: COLORS.criticalGold },
+  { num: '第四招', title: '找甜点 · 所有零点归队', accent: COLORS.harmonicGreen },
 ];
 
-const LIFT_NODES = [
-  { label: '模形式 f₀', sub: '复乘初始态', gain: '' },
-  { label: 'θ 提升 #1', sub: '高维自守映射', gain: '+1·rem' },
-  { label: 'θ 提升 #2', sub: '素数整除叠加', gain: '+2·rem' },
-  { label: '···', sub: '迭代串联', gain: '···' },
-  { label: 'θ 提升 #m', sub: '整除红利放大', gain: '+m·rem' },
+const ROGUE_DOTS = [
+  { y: 58, initOffset: 54 },
+  { y: 112, initOffset: -62 },
+  { y: 168, initOffset: 44 },
+  { y: 224, initOffset: -48 },
+  { y: 280, initOffset: 58 },
 ];
 
 export const Scene6ProofMethod: React.FC<SceneProps> = ({
-  durationInFrames = 1739,
+  durationInFrames = 1800,
   globalStartFrame = 5500,
-  totalDurationFrames = 8065,
+  totalDurationFrames = 8100,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Exact timings for the 6 narration lines in 'proofMethod':
-  // 0: Step 1 - Change track: bound prime distribution error instead of chasing infinite zeros
-  // 1: Step 1 - Landau's criterion: square-root error bound rules out zeros off 0.5 line
-  // 2: Step 2 - Function field Stepanov multiplicity via differentiation vs integers cannot differentiate
-  // 3: Step 2 - Chaining m theta lifts: each step extracts a linear prime-divisibility gain
-  // 4: Step 3 - 3-theorem sandwich: Thm 1 & 2 upper bound vs Thm 3 lower bound -> h_main cancels!
-  // 5: Step 4 - Linear gain m vs quadratic cost m^2 balances at m ≈ √x -> locks all zeros on 0.5!
+  // Exact timings for the 6 plain-language narration lines in 'proofMethod':
+  // 0: Step 1 - Don't chase infinite zeros; watch prime waves instead
+  // 1: Step 1 - Keep waves inside safe water level -> no off-line zeros possible
+  // 2: Step 2 - Curves can be sliced (differentiated), but integers are hard bricks
+  // 3: Step 2 - Relay magnifying glasses: pass prime info through m stages -> amplify flaw m times
+  // 4: Step 3 - Sandwich press: ceiling down + floor up -> giant unknown monster cancels out!
+  // 5: Step 4 - Sweet spot slider: balance power vs wear at golden step -> lock all zeros onto 0.5!
   const lines = useMemo(() => getSceneLineTimings('proofMethod'), []);
   const l1Start = lines[1]?.startFrame ?? Math.round(durationInFrames * 0.16);
   const l2Start = lines[2]?.startFrame ?? Math.round(durationInFrames * 0.32);
@@ -55,7 +55,6 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
 
   const headerIn = spring({ frame, fps, config: SPRING_SMOOTH });
 
-  // Active stage index: 0..3
   const activeStep =
     frame >= l5Start - 8
       ? 3
@@ -65,7 +64,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           ? 1
           : 0;
 
-  // Stage crossfades
+  // Crossfade opacities for the 4 vivid stages
   const stage0Op = interpolate(frame, [0, 18, l2Start - 16, l2Start + 4], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -87,116 +86,156 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
     extrapolateRight: 'clamp',
   });
 
-  // Stage 0 animations
-  const landauReveal = spring({ frame: frame - (l1Start - 8), fps, config: SPRING_SMOOTH });
-  const envDraw = interpolate(frame, [l1Start, l1Start + 90], [0, 1], {
+  // --- STAGE 0 animations (Spotlight chasing stars + Ocean wave floodwall) ---
+  const searchScroll = (frame * 1.9) % 52;
+  const searchCount = Math.min(
+    10,
+    interpolate(frame, [10, l1Start], [0.1, 10], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+  const wavePanelIn = spring({ frame: frame - (l1Start - 10), fps, config: SPRING_SMOOTH });
+  const wallDraw = interpolate(frame, [l1Start, l1Start + 70], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.cubic),
   });
-
-  // Stage 1 animations
-  const compareIn = spring({ frame: frame - (l2Start - 2), fps, config: SPRING_SMOOTH });
-  const chainIn = spring({ frame: frame - (l3Start - 6), fps, config: SPRING_SMOOTH });
-  const chainProgress = interpolate(frame, [l3Start + 6, l3Start + 165], [0, 1], {
+  const wavePhase = frame * 0.14;
+  const rogueReject = interpolate(frame, [l1Start + 55, l1Start + 110], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
-    easing: Easing.out(Easing.cubic),
   });
 
-  // Stage 2 animations (Sandwich cancellation)
-  const upperIn = spring({ frame: frame - (l4Start + 4), fps, config: SPRING_SMOOTH });
-  const lowerIn = spring({ frame: frame - (l4Start + 52), fps, config: SPRING_SMOOTH });
-  const cancelT = interpolate(frame, [l4Start + 135, l4Start + 185], [0, 1], {
+  // Live animated ocean wave inside safe floodwalls
+  const liveWavePath = useMemo(() => {
+    const pts: string[] = [];
+    const n = 90;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const x = 44 + u * 540;
+      const env = 16 + 70 * Math.sqrt(u);
+      const ripple =
+        Math.sin(u * 20 - wavePhase) * 0.48 +
+        Math.cos(u * 34 + wavePhase * 0.7) * 0.25 +
+        Math.sin(u * 52 - wavePhase * 1.2) * 0.14;
+      const y = 168 - ripple * env * 0.72;
+      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, [wavePhase]);
+
+  const floodwallPaths = useMemo(() => {
+    const up: string[] = [];
+    const down: string[] = [];
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60;
+      const x = 44 + u * 540;
+      const env = 16 + 70 * Math.sqrt(u);
+      up.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(168 - env).toFixed(1)}`);
+      down.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(168 + env).toFixed(1)}`);
+    }
+    const downRev = [...down]
+      .reverse()
+      .map((s) => s.replace(/^M/, 'L'))
+      .join(' ');
+    return {
+      up: up.join(' '),
+      down: down.join(' '),
+      fill: `${up.join(' ')} L 584 254 ${downRev} Z`,
+    };
+  }, []);
+
+  // --- STAGE 1 animations (Ribbon slice vs Brick bounce + Relay Magnifying Glass beam) ---
+  const topCompareIn = spring({ frame: frame - (l2Start - 2), fps, config: SPRING_SMOOTH });
+  const bladeSwing = Math.sin((frame - l2Start) * 0.16);
+  const brickBounce = Math.abs(Math.sin((frame - l2Start) * 0.22));
+  const relayIn = spring({ frame: frame - (l3Start - 6), fps, config: SPRING_SMOOTH });
+  // Beam travels smoothly across 4 magnifying lenses from l3Start to l3Start + 210
+  const beamT = interpolate(frame, [l3Start + 6, l3Start + 210], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.quad),
+  });
+  const speckX = 110 + beamT * 1410;
+  // Speck visibly grows as it crosses each lens at x = 350, 680, 1010, 1340
+  const lensPositions = [350, 680, 1010, 1340];
+  const passedLenses = lensPositions.reduce(
+    (acc, lx) => acc + interpolate(speckX, [lx - 35, lx + 35], [0, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+    0,
+  );
+  const speckRadius = 8 + passedLenses * 7.5; // grows from 8px -> 38px!
+
+  // --- STAGE 2 animations (Hydraulic Ceiling + Floor Crushing Giant Monster) ---
+  const pressIn = spring({ frame: frame - (l4Start - 4), fps, config: SPRING_SMOOTH });
+  const clampT = interpolate(frame, [l4Start + 35, l4Start + 145], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.inOut(Easing.cubic),
   });
-  const resultPop = spring({ frame: frame - (l4Start + 180), fps, config: SPRING_SNAPPY });
-
-  // Stage 3 animations (Linear m vs Quadratic m^2 balance + 0.5 line lock)
-  const curveDraw = interpolate(frame, [l5Start + 4, l5Start + 95], [0, 1], {
+  const poofT = interpolate(frame, [l4Start + 142, l4Start + 188], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.cubic),
   });
-  const sweetSpotPop = spring({ frame: frame - (l5Start + 95), fps, config: SPRING_SNAPPY });
-  const lockClamp = interpolate(frame, [l5Start + 110, l5Start + 175], [0, 1], {
+  const monsterShake =
+    clampT > 0.45 && poofT < 0.25 ? Math.sin(frame * 2.4) * 6 * clampT : 0;
+  const monsterOpacity = 1 - poofT;
+  const payoffPop = spring({ frame: frame - (l4Start + 168), fps, config: SPRING_SNAPPY });
+
+  // --- STAGE 3 animations (Sweet-Spot Slider + Rogue Zeros Snapping Home) ---
+  // Slider sweeps smoothly: 0.15 -> 0.88 (too much wear!) -> snaps back to golden 0.62!
+  const sliderVal = interpolate(
+    frame,
+    [l5Start + 6, l5Start + 70, l5Start + 125, l5Start + 160],
+    [0.14, 0.88, 0.62, 0.62],
+    {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
+  const isLockedSweet = frame >= l5Start + 122;
+  const sweetPop = spring({ frame: frame - (l5Start + 122), fps, config: SPRING_SNAPPY });
+  const wallCloseT = interpolate(frame, [l5Start + 118, l5Start + 195], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.cubic),
   });
 
-  // Precompute prime error oscillation path for Stage 0
-  const errorCurvePath = useMemo(() => {
-    const pts: string[] = [];
-    const n = 120;
-    for (let i = 0; i <= n; i++) {
-      const u = i / n;
-      const x = 44 + u * 520;
-      const maxAmp = 14 + 78 * Math.sqrt(u);
-      const wave =
-        Math.sin(u * 26) * 0.48 +
-        Math.cos(u * 43 + 0.8) * 0.28 +
-        Math.sin(u * 67 + 1.4) * 0.14;
-      const y = 145 - wave * maxAmp * 0.72;
-      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }, []);
+  // Live power vs wear bar metrics driven by sliderVal
+  const powerPct = Math.min(96, sliderVal * 102);
+  const wearPct = Math.min(98, sliderVal * sliderVal * 116);
+  const netMarginGood = sliderVal >= 0.48 && sliderVal <= 0.72;
 
-  const upperEnvPath = useMemo(() => {
-    const pts: string[] = [];
-    for (let i = 0; i <= 80; i++) {
-      const u = i / 80;
-      const x = 44 + u * 520;
-      const y = 145 - (14 + 78 * Math.sqrt(u));
-      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }, []);
-
-  const lowerEnvPath = useMemo(() => {
-    const pts: string[] = [];
-    for (let i = 0; i <= 80; i++) {
-      const u = i / 80;
-      const x = 44 + u * 520;
-      const y = 145 + (14 + 78 * Math.sqrt(u));
-      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }, []);
-
-  // Precompute Stage 3 chart curves (m from 0..1 -> linear gain vs quadratic cost)
-  const balanceCurves = useMemo(() => {
-    const linPts: string[] = [];
-    const quadPts: string[] = [];
-    const x0 = 84;
-    const x1 = 830;
-    const y0 = 390;
-    const yTop = 62;
-    const h = y0 - yTop;
-    for (let i = 0; i <= 90; i++) {
-      const u = i / 90;
+  // Dual curve coordinates for Stage 3 mini-chart
+  const dualCurve = useMemo(() => {
+    const lin: string[] = [];
+    const quad: string[] = [];
+    const x0 = 64;
+    const x1 = 790;
+    const y0 = 248;
+    const h = 196;
+    for (let i = 0; i <= 70; i++) {
+      const u = i / 70;
       const x = x0 + u * (x1 - x0);
-      const yLin = y0 - u * 0.62 * h;
-      const yQuad = y0 - u * u * 0.96 * h;
-      linPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yLin.toFixed(1)}`);
-      quadPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yQuad.toFixed(1)}`);
+      lin.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(y0 - u * 0.7 * h).toFixed(1)}`);
+      quad.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(y0 - u * u * 0.96 * h).toFixed(1)}`);
     }
-    const sweetU = 0.62 / 0.96; // exact intersection: 0.62*u = 0.96*u^2 -> u ≈ 0.646
-    return {
-      linPath: linPts.join(' '),
-      quadPath: quadPts.join(' '),
-      sweetX: x0 + sweetU * (x1 - x0),
-      sweetY: y0 - sweetU * 0.62 * h,
-    };
+    return { lin: lin.join(' '), quad: quad.join(' '), x0, x1, y0, h };
   }, []);
+
+  const markerX = dualCurve.x0 + sliderVal * (dualCurve.x1 - dualCurve.x0);
+  const markerYLin = dualCurve.y0 - sliderVal * 0.7 * dualCurve.h;
+  const markerYQuad = dualCurve.y0 - sliderVal * sliderVal * 0.96 * dualCurve.h;
 
   return (
     <MathStage
       chapterNumber="06"
-      chapterTitle="证明原理：他们究竟是怎么证出来的？"
+      chapterTitle="大白话看懂证明：他们是怎么攻克黎曼猜想的？"
       globalProgress={Math.min(1, (globalStartFrame + frame) / totalDurationFrames)}
     >
       {/* Headline */}
@@ -214,15 +253,12 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         }}
       >
         <div style={{ fontSize: 42, fontWeight: 800, letterSpacing: 1 }}>
-          四步拆解核心思路：
-          <span style={{ color: COLORS.criticalGold }}>换赛道 → 链式提升 → 上下夹击 → 黄金平衡</span>
-        </div>
-        <div style={{ fontSize: 19, color: COLORS.textSecondary }}>
-          广义黎曼猜想（GRH）一并获证
+          听起来高深，其实核心就四招：
+          <span style={{ color: COLORS.criticalGold }}>反着查 → 接力放大 → 两头夹击 → 找甜点</span>
         </div>
       </div>
 
-      {/* 4-step Progress Bar */}
+      {/* 4-step Visual Progress Strip */}
       <div
         style={{
           position: 'absolute',
@@ -241,9 +277,9 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             <div
               key={s.num}
               style={{
-                padding: '14px 20px',
+                padding: '13px 20px',
                 borderRadius: 16,
-                backgroundColor: isActive ? 'rgba(15, 23, 46, 0.94)' : COLORS.bgPanel,
+                backgroundColor: isActive ? 'rgba(15, 23, 46, 0.95)' : COLORS.bgPanel,
                 border: isActive
                   ? `1.5px solid ${s.accent}`
                   : `1px solid ${COLORS.borderSubtle}`,
@@ -256,10 +292,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             >
               <span
                 style={{
-                  fontFamily: FONTS.mono,
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: 800,
                   color: isDone ? COLORS.harmonicGreen : s.accent,
+                  flexShrink: 0,
                 }}
               >
                 {isDone ? '✓' : s.num}
@@ -278,30 +314,32 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         })}
       </div>
 
-      {/* STAGE 0 (Lines 0–1): Change Track + Landau's Criterion */}
+      {/* ===================================================================== */}
+      {/* STAGE 0 (Lines 0–1): 反着查 — 大海捞针 vs 盯住海浪「安全水位」           */}
+      {/* ===================================================================== */}
       {stage0Op > 0.01 && (
         <div
           style={{
             position: 'absolute',
-            top: 256,
+            top: 254,
             left: 64,
             right: 64,
-            height: 640,
+            height: 644,
             display: 'grid',
-            gridTemplateColumns: '0.88fr 220px 1.12fr',
+            gridTemplateColumns: '0.86fr 210px 1.14fr',
             alignItems: 'center',
-            gap: 20,
+            gap: 18,
             opacity: stage0Op,
           }}
         >
-          {/* Left: Old Hard Track */}
+          {/* Left: Endless Starry Zero Hunt */}
           <div
             style={{
               height: '100%',
-              padding: '32px 34px',
+              padding: '28px 32px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
-              border: `1px solid ${COLORS.borderSubtle}`,
+              border: `1px solid ${COLORS.poleCoral}55`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -313,252 +351,359 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                   display: 'inline-block',
                   padding: '6px 14px',
                   borderRadius: 999,
-                  backgroundColor: 'rgba(251, 113, 133, 0.14)',
-                  border: `1px solid ${COLORS.poleCoral}66`,
+                  backgroundColor: 'rgba(251, 113, 133, 0.16)',
                   color: COLORS.poleCoral,
                   fontSize: 17,
                   fontWeight: 700,
                 }}
               >
-                传统直面硬算 · 难以穷举
+                ✗ 老办法：硬查零点（行不通）
               </div>
-              <div style={{ fontSize: 32, fontWeight: 800, marginTop: 16 }}>
-                直接去抓无穷多个零点
-              </div>
-              <div style={{ fontSize: 21, color: COLORS.textSecondary, marginTop: 10, lineHeight: 1.55 }}>
-                零点沿 0.5 线一直延伸到无穷远，哪怕超算验算 10 万亿个，也永远无法穷尽所有零点。
+              <div style={{ fontSize: 32, fontWeight: 800, marginTop: 14 }}>
+                大海捞针，永远数不到头
               </div>
             </div>
 
-            <svg width="100%" height="310" viewBox="0 0 540 310">
-              <rect x="145" y="16" width="250" height="278" rx="12" fill="rgba(167, 139, 250, 0.08)" stroke="rgba(167,139,250,0.35)" strokeDasharray="6 6" />
-              <line x1="270" y1="16" x2="270" y2="294" stroke={COLORS.criticalGold} strokeWidth="2.5" />
-              {[255, 210, 168, 128, 92, 58].map((cy, i) => (
-                <g key={cy}>
-                  <circle cx="270" cy={cy} r="7" fill={COLORS.criticalGold} />
-                  <circle cx="270" cy={cy} r="14" fill="none" stroke={COLORS.criticalGold} opacity={0.35} />
-                  {i === 5 && (
-                    <text x="292" y={cy + 6} fill={COLORS.textSecondary} fontSize="18" fontFamily={FONTS.mono}>
-                      → ∞ 永无止境
-                    </text>
-                  )}
-                </g>
-              ))}
-              {/* Hypothetical rogue zero */}
-              <circle cx="348" cy="148" r="9" fill={COLORS.poleCoral} opacity={0.75} />
-              <text x="366" y="154" fill={COLORS.poleCoral} fontSize="18" fontWeight="700">
-                会跑偏吗？
-              </text>
-              <text x="270" y="308" textAnchor="middle" fill={COLORS.criticalGold} fontSize="17" fontFamily={FONTS.mono}>
-                Re(s) = 0.5
+            <svg width="100%" height="360" viewBox="0 0 540 360">
+              <defs>
+                <clipPath id="starTubeClip">
+                  <rect x="110" y="16" width="320" height="310" rx="18" />
+                </clipPath>
+                <radialGradient id="spotGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={COLORS.primeCyan} stopOpacity="0.32" />
+                  <stop offset="100%" stopColor={COLORS.primeCyan} stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <rect
+                x="110"
+                y="16"
+                width="320"
+                height="310"
+                rx="18"
+                fill="rgba(10, 18, 40, 0.85)"
+                stroke="rgba(148, 163, 184, 0.25)"
+              />
+              <g clipPath="url(#starTubeClip)">
+                <line x1="270" y1="16" x2="270" y2="326" stroke={COLORS.criticalGold} strokeWidth="2.5" opacity="0.7" />
+                {/* Scrolling endless zeros */}
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                  const cy = 340 - ((i * 52 + searchScroll) % 380);
+                  return (
+                    <g key={i}>
+                      <circle cx="270" cy={cy} r="13" fill="none" stroke={COLORS.criticalGold} opacity="0.35" />
+                      <circle cx="270" cy={cy} r="6" fill={COLORS.criticalGold} />
+                    </g>
+                  );
+                })}
+                {/* Sweeping spotlight */}
+                <circle
+                  cx={270 + Math.sin(frame * 0.09) * 75}
+                  cy={165 + Math.cos(frame * 0.07) * 80}
+                  r="76"
+                  fill="url(#spotGlow)"
+                />
+              </g>
+              {/* Live hopeless counter */}
+              <rect x="98" y="256" width="344" height="52" rx="12" fill="rgba(5, 8, 20, 0.92)" stroke={COLORS.poleCoral} strokeWidth="1.5" />
+              <text x="270" y="289" textAnchor="middle" fill={COLORS.poleCoral} fontSize="19" fontWeight="800" fontFamily={FONTS.mono}>
+                已查 {searchCount.toFixed(1)} 万亿个 → 还有 ∞ 个！
               </text>
             </svg>
+
+            <div style={{ fontSize: 19, color: COLORS.textSecondary, textAlign: 'center' }}>
+              就算全球超算一起跑，也永远查不完无穷多个零点
+            </div>
           </div>
 
-          {/* Center Bridge Arrow */}
+          {/* Center Animated Direction Bridge */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 14,
-              opacity: landauReveal,
-              transform: `scale(${0.88 + 0.12 * landauReveal})`,
+              gap: 16,
+              opacity: wavePanelIn,
+              transform: `scale(${0.86 + 0.14 * wavePanelIn})`,
             }}
           >
             <div
               style={{
-                padding: '10px 18px',
-                borderRadius: 14,
+                padding: '12px 18px',
+                borderRadius: 16,
                 backgroundColor: 'rgba(56, 189, 248, 0.16)',
                 border: `1.5px solid ${COLORS.primeCyan}`,
                 color: COLORS.primeCyan,
-                fontSize: 20,
+                fontSize: 22,
                 fontWeight: 800,
                 textAlign: 'center',
               }}
             >
-              朗道判别法
-              <div style={{ fontSize: 14, fontFamily: FONTS.mono, color: COLORS.textSecondary, marginTop: 2 }}>
-                Landau&apos;s Criterion
-              </div>
+              反着查！
             </div>
-            <svg width="160" height="44" viewBox="0 0 160 44">
-              <defs>
-                <linearGradient id="bridgeGrad" gradientUnits="userSpaceOnUse" x1="8" y1="22" x2="132" y2="22">
-                  <stop offset="0%" stopColor={COLORS.primeCyan} />
-                  <stop offset="100%" stopColor={COLORS.harmonicGreen} />
-                </linearGradient>
-              </defs>
-              <rect x="8" y="19" width="122" height="6" rx="3" fill="url(#bridgeGrad)" />
-              <polygon points="154,22 124,8 124,36" fill={COLORS.harmonicGreen} />
-            </svg>
-            <div style={{ fontSize: 17, color: COLORS.textSecondary, textAlign: 'center', lineHeight: 1.4 }}>
-              把「抓零点」
+            {/* Flowing animated chevrons */}
+            <div style={{ display: 'flex', gap: 6 }}>
+              {[0, 1, 2].map((i) => {
+                const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(frame * 0.18 - i * 0.9));
+                return (
+                  <span
+                    key={i}
+                    style={{
+                      fontSize: 38,
+                      fontWeight: 900,
+                      color: COLORS.harmonicGreen,
+                      opacity: pulse,
+                    }}
+                  >
+                    ❯
+                  </span>
+                );
+              })}
+            </div>
+            <div style={{ fontSize: 18, color: COLORS.textSecondary, textAlign: 'center', lineHeight: 1.45 }}>
+              不追星星
               <br />
-              等价转化为「压误差」
+              改看海浪有多高！
             </div>
           </div>
 
-          {/* Right: New Track — Prime Sum Square-Root Error Bound */}
+          {/* Right: Prime Ocean Wave + Safe Water Level Floodwall */}
           <div
             style={{
               height: '100%',
-              padding: '32px 34px',
+              padding: '28px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
-              border: `1.5px solid ${COLORS.primeCyan}77`,
-              boxShadow: `0 18px 46px rgba(0, 0, 0, 0.45), 0 0 32px ${COLORS.primeCyanGlow}`,
+              border: `1.5px solid ${COLORS.harmonicGreen}88`,
+              boxShadow: `0 18px 46px rgba(0, 0, 0, 0.45), 0 0 32px ${COLORS.harmonicGreenGlow}`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              opacity: 0.25 + 0.75 * landauReveal,
-              transform: `translateY(${(1 - landauReveal) * 20}px)`,
+              opacity: 0.25 + 0.75 * wavePanelIn,
+              transform: `translateY(${(1 - wavePanelIn) * 20}px)`,
             }}
           >
-            <div>
-              <div
-                style={{
-                  display: 'inline-block',
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(52, 211, 153, 0.16)',
-                  border: `1px solid ${COLORS.harmonicGreen}88`,
-                  color: COLORS.harmonicGreen,
-                  fontSize: 17,
-                  fontWeight: 700,
-                }}
-              >
-                新赛道 · 单侧误差上界
-              </div>
-              <div style={{ fontSize: 32, fontWeight: 800, marginTop: 16 }}>
-                只要锁死素数分布的「平方根级误差」
-              </div>
-              <div style={{ fontSize: 21, color: COLORS.textSecondary, marginTop: 10, lineHeight: 1.55 }}>
-                证明素数幂加权和的误差始终不超过 <strong style={{ color: COLORS.harmonicGreen, fontFamily: FONTS.mono }}>y^(-1/2 + ε)</strong> 级别，就能彻底封杀 0.5 金线外的任何零点！
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <div
+                  style={{
+                    display: 'inline-block',
+                    padding: '6px 14px',
+                    borderRadius: 999,
+                    backgroundColor: 'rgba(52, 211, 153, 0.16)',
+                    color: COLORS.harmonicGreen,
+                    fontSize: 17,
+                    fontWeight: 700,
+                  }}
+                >
+                  ✓ 新思路：盯住素数「安全水位」
+                </div>
+                <div style={{ fontSize: 32, fontWeight: 800, marginTop: 12 }}>
+                  海浪冲不破防波堤 ＝ 外面绝无跑偏零点！
+                </div>
               </div>
             </div>
 
-            <svg width="100%" height="310" viewBox="0 0 600 310">
-              {/* Zero baseline */}
-              <line x1="44" y1="145" x2="572" y2="145" stroke={COLORS.gridAxis} strokeWidth="1.5" strokeDasharray="5 5" />
-              {/* Shaded square-root envelope */}
+            <svg width="100%" height="360" viewBox="0 0 640 360">
+              {/* Calm centerline */}
+              <line x1="44" y1="168" x2="594" y2="168" stroke={COLORS.gridAxis} strokeWidth="1.5" strokeDasharray="6 6" />
+
+              {/* Safe floodwall fill */}
+              <path d={floodwallPaths.fill} fill="rgba(52, 211, 153, 0.14)" opacity={wallDraw} />
+              {/* Top & Bottom emerald floodwalls */}
               <path
-                d={`${upperEnvPath} L 564 237 ${lowerEnvPath.replace(/^M/, 'L').split(' L ').reverse().join(' L ')} Z`}
-                fill="rgba(52, 211, 153, 0.12)"
-                opacity={envDraw}
-              />
-              <path
-                d={upperEnvPath}
+                d={floodwallPaths.up}
                 fill="none"
                 stroke={COLORS.harmonicGreen}
-                strokeWidth="3"
-                strokeDasharray="1000"
-                strokeDashoffset={1000 * (1 - envDraw)}
+                strokeWidth="4"
+                strokeDasharray="900"
+                strokeDashoffset={900 * (1 - wallDraw)}
               />
               <path
-                d={lowerEnvPath}
+                d={floodwallPaths.down}
                 fill="none"
                 stroke={COLORS.harmonicGreen}
-                strokeWidth="3"
-                strokeDasharray="1000"
-                strokeDashoffset={1000 * (1 - envDraw)}
+                strokeWidth="4"
+                strokeDasharray="900"
+                strokeDashoffset={900 * (1 - wallDraw)}
               />
+
+              {/* Live rippling prime wave */}
               <path
-                d={errorCurvePath}
+                d={liveWavePath}
                 fill="none"
                 stroke={COLORS.primeCyan}
-                strokeWidth="3"
-                strokeDasharray="1400"
-                strokeDashoffset={1400 * (1 - envDraw)}
+                strokeWidth="4"
+                strokeLinecap="round"
               />
-              <text x="415" y="42" fill={COLORS.harmonicGreen} fontSize="20" fontWeight="700" fontFamily={FONTS.mono}>
-                上界：+√x 级误差带
+
+              {/* Labels */}
+              <text x="54" y="42" fill={COLORS.primeCyan} fontSize="20" fontWeight="700">
+                ≈ 素数的真实起伏波浪
               </text>
-              <text x="415" y="272" fill={COLORS.harmonicGreen} fontSize="20" fontWeight="700" fontFamily={FONTS.mono}>
-                下界：−√x 级误差带
+              <text x="412" y="64" fill={COLORS.harmonicGreen} fontSize="21" fontWeight="800">
+                安全水位天花板
               </text>
-              <text x="52" y="42" fill={COLORS.primeCyan} fontSize="19" fontWeight="700">
-                素数和剩余误差 rem
+              <text x="412" y="294" fill={COLORS.harmonicGreen} fontSize="21" fontWeight="800">
+                安全水位地板
               </text>
+
+              {/* Rogue off-line zero trying to cause a tsunami -> blocked! */}
+              <g opacity={rogueReject}>
+                <rect x="64" y="292" width="320" height="50" rx="12" fill="rgba(5, 8, 20, 0.9)" stroke={COLORS.criticalGold} strokeWidth="1.5" />
+                <circle cx="94" cy="317" r="9" fill={COLORS.poleCoral} />
+                <line x1="83" y1="306" x2="105" y2="328" stroke="#FFFFFF" strokeWidth="3" />
+                <text x="116" y="324" fill={COLORS.textPrimary} fontSize="18" fontWeight="700">
+                  没有失控巨浪 → 绝无跑偏零点！
+                </text>
+              </g>
             </svg>
+
+            <div style={{ fontSize: 19, color: COLORS.textSecondary, display: 'flex', justifyContent: 'space-between' }}>
+              <span>呼应前面：零点一旦跑偏，素数波浪就会掀起滔天巨浪</span>
+              <span style={{ color: COLORS.textMuted, fontSize: 16 }}>（数学依据：朗道判别法）</span>
+            </div>
           </div>
         </div>
       )}
 
-      {/* STAGE 1 (Lines 2–3): Stepanov Multiplicity Analogy -> Chaining Theta Lifts */}
+      {/* ===================================================================== */}
+      {/* STAGE 1 (Lines 2–3): 造放大镜 — 砖头切不动 → 接力放大镜流水线！         */}
+      {/* ===================================================================== */}
       {stage1Op > 0.01 && (
         <div
           style={{
             position: 'absolute',
-            top: 256,
+            top: 254,
             left: 64,
             right: 64,
-            height: 640,
+            height: 644,
             display: 'flex',
             flexDirection: 'column',
-            gap: 24,
+            gap: 20,
             opacity: stage1Op,
           }}
         >
-          {/* Top Row: Function Field vs Integers */}
+          {/* Top Compact Visual Analogy: Ribbon vs Hard Bricks */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
               gap: 24,
-              opacity: compareIn,
-              transform: `translateY(${(1 - compareIn) * 20}px)`,
+              height: 174,
+              opacity: topCompareIn,
+              transform: `translateY(${(1 - topCompareIn) * 18}px)`,
             }}
           >
+            {/* Soft Curve Ribbon */}
             <div
               style={{
-                padding: '26px 32px',
+                padding: '20px 28px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1px solid ${COLORS.primeCyan}55`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 18,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 26, fontWeight: 800, color: COLORS.primeCyan }}>
-                  函数域版本（Stepanov 方法 · 已证）
-                </span>
-                <span style={{ fontSize: 17, color: COLORS.harmonicGreen, fontWeight: 700 }}>
-                  ✓ 可反复求导
-                </span>
+              <div>
+                <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.primeCyan }}>
+                  曲线世界：像柔软丝带
+                </div>
+                <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.45 }}>
+                  可以反复「切片求导」，轻松把微小破绽放大抓现形！
+                </div>
               </div>
-              <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 12, lineHeight: 1.55 }}>
-                在多项式函数世界里，可以通过<strong style={{ color: COLORS.textPrimary }}>反复求导</strong>构造高「重数（Multiplicity）」——像高精度放大镜一样把微小误差放大并压垮。
-              </div>
+              <svg width="210" height="110" viewBox="0 0 210 110" style={{ flexShrink: 0 }}>
+                <path
+                  d="M 12 65 Q 55 15, 105 55 T 198 48"
+                  fill="none"
+                  stroke={COLORS.primeCyan}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                />
+                {/* Animated slicing lines */}
+                {[55, 105, 155].map((sx, idx) => (
+                  <line
+                    key={sx}
+                    x1={sx}
+                    y1={14 + Math.sin(bladeSwing + idx) * 6}
+                    x2={sx}
+                    y2={96 + Math.sin(bladeSwing + idx) * 6}
+                    stroke={COLORS.harmonicGreen}
+                    strokeWidth="2.5"
+                    strokeDasharray="5 4"
+                  />
+                ))}
+                <text x="105" y="106" textAnchor="middle" fill={COLORS.harmonicGreen} fontSize="15" fontWeight="700">
+                  ✓ 轻松切开放大
+                </text>
+              </svg>
             </div>
 
+            {/* Hard Integer Bricks */}
             <div
               style={{
-                padding: '26px 32px',
+                padding: '20px 28px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1px solid ${COLORS.poleCoral}55`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 18,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 26, fontWeight: 800, color: COLORS.poleCoral }}>
-                  整数世界（经典黎曼猜想 · 百年死胡同）
-                </span>
-                <span style={{ fontSize: 17, color: COLORS.poleCoral, fontWeight: 700 }}>
-                  ✗ 整数没法求导
-                </span>
+              <div>
+                <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.poleCoral }}>
+                  整数世界：像坚硬砖头
+                </div>
+                <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.45 }}>
+                  2、3、5、7 是一块块孤立硬砖，刀切不动，卡了 167 年！
+                </div>
               </div>
-              <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 12, lineHeight: 1.55 }}>
-                自然数与素数是离散的，没法直接像函数那样“求导”——数学界一直苦寻整数世界里的「重数替代品」。
-              </div>
+              <svg width="220" height="110" viewBox="0 0 220 110" style={{ flexShrink: 0 }}>
+                {[2, 3, 5, 7].map((p, idx) => (
+                  <g key={p} transform={`translate(${10 + idx * 52}, 44)`}>
+                    <rect
+                      width="42"
+                      height="40"
+                      rx="8"
+                      fill="rgba(251, 113, 133, 0.16)"
+                      stroke={COLORS.poleCoral}
+                      strokeWidth="2"
+                    />
+                    <text
+                      x="21"
+                      y="27"
+                      textAnchor="middle"
+                      fill={COLORS.textPrimary}
+                      fontSize="20"
+                      fontWeight="800"
+                      fontFamily={FONTS.mono}
+                    >
+                      {p}
+                    </text>
+                  </g>
+                ))}
+                {/* Bouncing red blade */}
+                <g transform={`translate(110, ${22 - brickBounce * 12})`}>
+                  <line x1="-18" y1="-8" x2="18" y2="12" stroke={COLORS.criticalGold} strokeWidth="3.5" strokeLinecap="round" />
+                  <circle cx="0" cy="14" r={3 + brickBounce * 4} fill={COLORS.criticalGold} opacity={1 - brickBounce * 0.6} />
+                </g>
+                <text x="110" y="106" textAnchor="middle" fill={COLORS.poleCoral} fontSize="15" fontWeight="700">
+                  ✗ 硬砖头切不动！
+                </text>
+              </svg>
             </div>
           </div>
 
-          {/* Bottom Breakthrough Box: Chaining m Theta Lifts */}
+          {/* Bottom Hero Animation: Relay Magnifying Glass Pipeline */}
           <div
             style={{
               flex: 1,
-              padding: '30px 36px',
+              padding: '26px 36px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.zetaViolet}88`,
@@ -566,305 +711,336 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              opacity: chainIn,
-              transform: `translateY(${(1 - chainIn) * 24}px)`,
+              opacity: relayIn,
+              transform: `translateY(${(1 - relayIn) * 22}px)`,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <div style={{ fontSize: 18, color: COLORS.zetaViolet, fontWeight: 700 }}>
-                  Alpöge × Claude 突破性灵感 · 源自傅里叶分析与自守形式
-                </div>
-                <div style={{ fontSize: 32, fontWeight: 800, marginTop: 6 }}>
-                  链式西塔提升（Chaining Theta Lifts）：用串联抬升模拟「重数放大镜」
+                <div style={{ fontSize: 30, fontWeight: 800, color: COLORS.textPrimary }}>
+                  Alpöge × Claude 绝妙奇招：造一串
+                  <span style={{ color: COLORS.criticalGold }}>「接力放大镜」</span>！
                 </div>
               </div>
-              <div
-                style={{
-                  padding: '10px 20px',
-                  borderRadius: 14,
-                  backgroundColor: 'rgba(167, 139, 250, 0.16)',
-                  border: `1px solid ${COLORS.zetaViolet}`,
-                  fontFamily: FONTS.mono,
-                  fontSize: 21,
-                  fontWeight: 800,
-                  color: COLORS.zetaViolet,
-                }}
-              >
-                抬升 m 次 → 整除红利 m · rem
+              <div style={{ fontSize: 17, color: COLORS.textMuted }}>
+                专业名词：链式西塔提升（Chaining Theta Lifts）
               </div>
             </div>
 
-            {/* Animated 5-node lift chain */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                marginTop: 12,
-              }}
-            >
-              {LIFT_NODES.map((node, idx) => {
-                const nodeThreshold = idx * 0.18;
-                const nodeAlpha = interpolate(
-                  chainProgress,
-                  [nodeThreshold, nodeThreshold + 0.18],
-                  [0.2, 1],
-                  { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
-                );
-                const isLast = idx === LIFT_NODES.length - 1;
+            {/* Full-width Animated Optical Magnifying Pipeline SVG */}
+            <svg width="100%" height="295" viewBox="0 0 1680 295">
+              {/* Glowing optical track */}
+              <line x1="90" y1="138" x2="1560" y2="138" stroke="rgba(167, 139, 250, 0.25)" strokeWidth="8" strokeLinecap="round" />
+              <line
+                x1="90"
+                y1="138"
+                x2={speckX}
+                y2="138"
+                stroke={COLORS.zetaViolet}
+                strokeWidth="8"
+                strokeLinecap="round"
+              />
+
+              {/* Start label */}
+              <text x="110" y="70" textAnchor="middle" fill={COLORS.textSecondary} fontSize="20" fontWeight="700">
+                微小破绽
+              </text>
+              <text x="110" y="96" textAnchor="middle" fill={COLORS.textMuted} fontSize="16">
+                （小到看不清）
+              </text>
+
+              {/* 4 Magnifying Glass Lenses */}
+              {lensPositions.map((lx, idx) => {
+                const hit = speckX >= lx - 10;
+                const hitPulse = hit
+                  ? Math.max(0, 1 - Math.abs(speckX - lx) / 140)
+                  : 0;
+                const labels = ['第 1 级放大镜', '第 2 级放大镜', '第 3 级放大镜', '第 m 级放大镜'];
+                const mults = ['放大 ×1', '放大 ×2', '放大 ×3', '放大 ×m ！'];
+                const color = idx === 3 ? COLORS.harmonicGreen : COLORS.zetaViolet;
                 return (
-                  <React.Fragment key={node.label}>
-                    <div
-                      style={{
-                        flex: 1,
-                        opacity: nodeAlpha,
-                        transform: `translateY(${(1 - nodeAlpha) * 14}px)`,
-                        padding: '20px 18px',
-                        borderRadius: 18,
-                        backgroundColor: isLast
-                          ? 'rgba(52, 211, 153, 0.14)'
-                          : 'rgba(15, 23, 46, 0.9)',
-                        border: `1.5px solid ${
-                          isLast
-                            ? COLORS.harmonicGreen
-                            : idx === 0
-                              ? COLORS.primeCyan
-                              : COLORS.zetaViolet
-                        }`,
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontFamily: FONTS.mono,
-                          fontSize: 24,
-                          fontWeight: 800,
-                          color: isLast ? COLORS.harmonicGreen : COLORS.textPrimary,
-                        }}
-                      >
-                        {node.label}
-                      </div>
-                      <div style={{ fontSize: 16, color: COLORS.textSecondary, marginTop: 6 }}>
-                        {node.sub}
-                      </div>
-                      {node.gain && (
-                        <div
-                          style={{
-                            marginTop: 12,
-                            padding: '5px 10px',
-                            borderRadius: 8,
-                            backgroundColor: 'rgba(5, 8, 20, 0.72)',
-                            fontFamily: FONTS.mono,
-                            fontSize: 17,
-                            fontWeight: 700,
-                            color: isLast ? COLORS.harmonicGreen : COLORS.criticalGold,
-                          }}
-                        >
-                          {node.gain}
-                        </div>
-                      )}
-                    </div>
-                    {idx < LIFT_NODES.length - 1 && (
-                      <div
-                        style={{
-                          fontSize: 28,
-                          fontWeight: 800,
-                          color: COLORS.zetaViolet,
-                          opacity: nodeAlpha,
-                        }}
-                      >
-                        →
-                      </div>
+                  <g key={lx}>
+                    {/* Shockwave pulse on pass */}
+                    {hitPulse > 0.02 && (
+                      <circle
+                        cx={lx}
+                        cy={138}
+                        r={54 + (1 - hitPulse) * 42}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="3"
+                        opacity={hitPulse * 0.7}
+                      />
                     )}
-                  </React.Fragment>
+                    {/* Magnifying glass handle */}
+                    <line
+                      x1={lx + 38}
+                      y1={176}
+                      x2={lx + 64}
+                      y2={204}
+                      stroke={hit ? COLORS.criticalGold : COLORS.textMuted}
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                    />
+                    {/* Magnifying glass lens */}
+                    <ellipse
+                      cx={lx}
+                      cy={138}
+                      rx="36"
+                      ry="58"
+                      fill={hit ? `${color}28` : 'rgba(15, 23, 46, 0.85)'}
+                      stroke={hit ? color : COLORS.borderBright}
+                      strokeWidth={hit ? '4' : '2.5'}
+                    />
+                    {/* Top label */}
+                    <text
+                      x={lx}
+                      y="52"
+                      textAnchor="middle"
+                      fill={hit ? COLORS.textPrimary : COLORS.textSecondary}
+                      fontSize="21"
+                      fontWeight="800"
+                    >
+                      {labels[idx]}
+                    </text>
+                    {/* Bottom multiplier badge */}
+                    <rect
+                      x={lx - 62}
+                      y="224"
+                      width="124"
+                      height="38"
+                      rx="10"
+                      fill={hit ? 'rgba(5, 8, 20, 0.92)' : 'rgba(5, 8, 20, 0.45)'}
+                      stroke={hit ? (idx === 3 ? COLORS.harmonicGreen : COLORS.criticalGold) : COLORS.borderSubtle}
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={lx}
+                      y="249"
+                      textAnchor="middle"
+                      fill={hit ? (idx === 3 ? COLORS.harmonicGreen : COLORS.criticalGold) : COLORS.textMuted}
+                      fontSize="19"
+                      fontWeight="800"
+                    >
+                      {mults[idx]}
+                    </text>
+                  </g>
                 );
               })}
-            </div>
+
+              {/* Traveling Growing Flaw Orb! */}
+              <g>
+                <circle
+                  cx={speckX}
+                  cy={138}
+                  r={speckRadius * 1.65}
+                  fill={COLORS.poleCoral}
+                  opacity={0.22}
+                />
+                <circle
+                  cx={speckX}
+                  cy={138}
+                  r={speckRadius}
+                  fill={COLORS.poleCoral}
+                  stroke="#FFF1F2"
+                  strokeWidth="3"
+                />
+                {passedLenses > 3.2 && (
+                  <text
+                    x={Math.min(1560, speckX)}
+                    y="72"
+                    textAnchor="middle"
+                    fill={COLORS.poleCoral}
+                    fontSize="24"
+                    fontWeight="800"
+                  >
+                    原形毕露！
+                  </text>
+                )}
+              </g>
+            </svg>
 
             <div
               style={{
-                padding: '14px 22px',
+                padding: '12px 22px',
                 borderRadius: 14,
-                backgroundColor: 'rgba(5, 8, 20, 0.7)',
+                backgroundColor: 'rgba(5, 8, 20, 0.72)',
                 border: `1px solid ${COLORS.borderSubtle}`,
                 fontSize: 20,
                 color: COLORS.textSecondary,
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: 'center',
               }}
             >
-              <span>
-                核心机制：每次西塔提升把模形式搬到更高维空间，迫使导数被大量惰性素数高次整除
-              </span>
-              <span style={{ color: COLORS.harmonicGreen, fontWeight: 700 }}>
-                每多走一步，整除红利线性 +1 份！
-              </span>
+              <span>核心直觉：哪怕素数破绽小到肉眼看不见，连过 m 级放大镜也会滚成庞然大物！</span>
+              <span style={{ color: COLORS.criticalGold, fontWeight: 700 }}>每多过一级 → 破绽放大 1 倍</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* STAGE 2 (Line 4): Three-Theorem Sandwich Cancelling h_main */}
+      {/* ===================================================================== */}
+      {/* STAGE 2 (Line 4): 两头夹击 — 液压天花板 + 铁地板挤爆「超级大怪兽」！     */}
+      {/* ===================================================================== */}
       {stage2Op > 0.01 && (
         <div
           style={{
             position: 'absolute',
-            top: 256,
+            top: 254,
             left: 64,
             right: 64,
-            height: 640,
+            height: 644,
             display: 'grid',
-            gridTemplateColumns: '1.15fr 0.85fr',
+            gridTemplateColumns: '1.16fr 0.84fr',
             gap: 28,
             opacity: stage2Op,
           }}
         >
-          {/* Left: Upper Bound + Lower Bound Sandwich */}
+          {/* Left: Dramatic Hydraulic Sandwich Press Animation */}
           <div
             style={{
+              padding: '24px 30px',
+              borderRadius: 24,
+              backgroundColor: COLORS.bgCard,
+              border: `1px solid ${COLORS.borderBright}`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              gap: 18,
+              opacity: pressIn,
             }}
           >
-            {/* Upper Bound Card (Theorems 1 & 2) */}
-            <div
-              style={{
-                opacity: upperIn,
-                transform: `translateY(${(1 - upperIn) * -24 + cancelT * 10}px)`,
-                padding: '26px 32px',
-                borderRadius: 22,
-                backgroundColor: COLORS.bgCard,
-                border: `1.5px solid ${COLORS.primeCyan}88`,
-                boxShadow: '0 14px 36px rgba(0, 0, 0, 0.4)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 24, fontWeight: 800, color: COLORS.primeCyan }}>
-                  ▼ 定理 1 & 定理 2：压出空间体积「上界」
-                </span>
-                <span style={{ fontSize: 16, color: COLORS.textSecondary }}>
-                  链式西塔提升 + 平移铺满空间
-                </span>
-              </div>
-              <div
-                style={{
-                  marginTop: 14,
-                  fontFamily: FONTS.mono,
-                  fontSize: 32,
-                  fontWeight: 800,
-                  color: COLORS.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <span>空间体积 ≤</span>
-                <span
-                  style={{
-                    position: 'relative',
-                    color: COLORS.poleCoral,
-                    opacity: 1 - cancelT * 0.65,
-                    textDecoration: cancelT > 0.5 ? 'line-through' : 'none',
-                  }}
-                >
-                  h_main
-                </span>
-                <span style={{ color: COLORS.harmonicGreen }}>− m · rem</span>
-                <span style={{ color: COLORS.textSecondary }}>+ 误差</span>
-              </div>
-              <div style={{ fontSize: 18, color: COLORS.textSecondary, marginTop: 8 }}>
-                因素数整除红利压低了范数，高维空间的归一化体积被压在主项 <code style={{ color: COLORS.poleCoral }}>h_main</code> 下方。
-              </div>
+            <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.textPrimary }}>
+              算不出中间的「超级大数」？那就上下一挤，直接让它抵消！
             </div>
 
-            {/* Center Middle Target */}
-            <div
-              style={{
-                padding: '16px 28px',
-                borderRadius: 16,
-                backgroundColor: 'rgba(251, 191, 36, 0.1)',
-                border: `1px dashed ${COLORS.criticalGold}99`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div style={{ fontSize: 22, fontWeight: 700, color: COLORS.criticalGold }}>
-                ⚡ 神秘巨兽 <span style={{ fontFamily: FONTS.mono }}>h_main</span>：根本不需要算出来！
-              </div>
-              <div
-                style={{
-                  padding: '6px 16px',
-                  borderRadius: 999,
-                  backgroundColor: cancelT > 0.4 ? 'rgba(52, 211, 153, 0.2)' : 'rgba(251, 113, 133, 0.18)',
-                  color: cancelT > 0.4 ? COLORS.harmonicGreen : COLORS.poleCoral,
-                  fontSize: 18,
-                  fontWeight: 800,
-                }}
-              >
-                {cancelT > 0.4 ? '✓ 上下碰撞 · 直接抵消！' : '上下夹击合拢中…'}
-              </div>
-            </div>
+            <svg width="100%" height="520" viewBox="0 0 920 520">
+              {/* Top Ceiling Hydraulic Piston descending */}
+              <g transform={`translate(0, ${clampT * 88})`}>
+                {/* Piston rods */}
+                <rect x="240" y="-110" width="28" height="128" fill="#475569" />
+                <rect x="652" y="-110" width="28" height="128" fill="#475569" />
+                {/* Heavy ceiling beam */}
+                <rect
+                  x="44"
+                  y="14"
+                  width="832"
+                  height="94"
+                  rx="18"
+                  fill="rgba(56, 189, 248, 0.18)"
+                  stroke={COLORS.primeCyan}
+                  strokeWidth="3"
+                />
+                <text x="80" y="54" fill={COLORS.primeCyan} fontSize="24" fontWeight="800">
+                  ▼ 上压天花板（定理 1 &amp; 2）
+                </text>
+                <text x="80" y="88" fill={COLORS.textPrimary} fontSize="21" fontWeight="600">
+                  高度上限 ＝【大怪兽】− m 倍破绽 + 小损耗
+                </text>
+                <text x="840" y="70" textAnchor="end" fill={COLORS.primeCyan} fontSize="20" fontWeight="700">
+                  破绽越大压越低 ↓
+                </text>
+              </g>
 
-            {/* Lower Bound Card (Theorem 3) */}
-            <div
-              style={{
-                opacity: lowerIn,
-                transform: `translateY(${(1 - lowerIn) * 24 - cancelT * 10}px)`,
-                padding: '26px 32px',
-                borderRadius: 22,
-                backgroundColor: COLORS.bgCard,
-                border: `1.5px solid ${COLORS.zetaViolet}88`,
-                boxShadow: '0 14px 36px rgba(0, 0, 0, 0.4)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 24, fontWeight: 800, color: COLORS.zetaViolet }}>
-                  ▲ 定理 3：托住空间体积「下界」
-                </span>
-                <span style={{ fontSize: 16, color: COLORS.textSecondary }}>
-                  高度乘积公式（高维版「非零整数 ≥ 1」）
-                </span>
-              </div>
-              <div
-                style={{
-                  marginTop: 14,
-                  fontFamily: FONTS.mono,
-                  fontSize: 32,
-                  fontWeight: 800,
-                  color: COLORS.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <span>空间体积 ≥</span>
-                <span
-                  style={{
-                    color: COLORS.poleCoral,
-                    opacity: 1 - cancelT * 0.65,
-                    textDecoration: cancelT > 0.5 ? 'line-through' : 'none',
-                  }}
+              {/* Center Giant Unknown Monster (shakes & poofs away!) */}
+              {monsterOpacity > 0.02 && (
+                <g
+                  opacity={monsterOpacity}
+                  transform={`translate(${monsterShake}, 0) scale(${1 - poofT * 0.28})`}
+                  style={{ transformOrigin: '460px 260px' }}
                 >
-                  h_main
-                </span>
-                <span style={{ color: COLORS.textSecondary }}>− 误差</span>
-              </div>
-              <div style={{ fontSize: 18, color: COLORS.textSecondary, marginTop: 8 }}>
-                就像「任何非零整数的绝对值不可能小于 1」，高维自守形式家族的体积也有不可跌破的底线。
-              </div>
-            </div>
+                  <rect
+                    x="190"
+                    y="196"
+                    width="540"
+                    height="128"
+                    rx="24"
+                    fill="rgba(167, 139, 250, 0.22)"
+                    stroke={COLORS.zetaViolet}
+                    strokeWidth="3"
+                    strokeDasharray="10 6"
+                  />
+                  <text x="460" y="248" textAnchor="middle" fill={COLORS.criticalGold} fontSize="34" fontWeight="800">
+                    👾 算不出来的超级大怪兽
+                  </text>
+                  <text x="460" y="290" textAnchor="middle" fill={COLORS.textSecondary} fontSize="21">
+                    极其庞大的未知主项（h_main）— 根本不用算它！
+                  </text>
+                </g>
+              )}
+
+              {/* Poof / Cancel explosion burst */}
+              {poofT > 0.02 && (
+                <g>
+                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+                    const rad = (deg * Math.PI) / 180;
+                    const dist = 40 + poofT * 140;
+                    return (
+                      <circle
+                        key={deg}
+                        cx={460 + Math.cos(rad) * dist * 1.8}
+                        cy={260 + Math.sin(rad) * dist * 0.55}
+                        r={10 * (1 - poofT * 0.65)}
+                        fill={COLORS.criticalGold}
+                        opacity={Math.max(0, 1 - poofT * 0.9)}
+                      />
+                    );
+                  })}
+                  <rect
+                    x="220"
+                    y="222"
+                    width="480"
+                    height="76"
+                    rx="18"
+                    fill="rgba(5, 8, 20, 0.94)"
+                    stroke={COLORS.harmonicGreen}
+                    strokeWidth="2.5"
+                    opacity={Math.min(1, poofT * 1.4)}
+                  />
+                  <text
+                    x="460"
+                    y="270"
+                    textAnchor="middle"
+                    fill={COLORS.harmonicGreen}
+                    fontSize="30"
+                    fontWeight="800"
+                    opacity={Math.min(1, poofT * 1.4)}
+                  >
+                    ✨ 两边都有它 · 直接抵消消失！
+                  </text>
+                </g>
+              )}
+
+              {/* Bottom Floor Hydraulic Piston rising */}
+              <g transform={`translate(0, ${-clampT * 88})`}>
+                <rect x="240" y="504" width="28" height="128" fill="#475569" />
+                <rect x="652" y="504" width="28" height="128" fill="#475569" />
+                <rect
+                  x="44"
+                  y="412"
+                  width="832"
+                  height="94"
+                  rx="18"
+                  fill="rgba(167, 139, 250, 0.18)"
+                  stroke={COLORS.zetaViolet}
+                  strokeWidth="3"
+                />
+                <text x="80" y="452" fill={COLORS.zetaViolet} fontSize="24" fontWeight="800">
+                  ▲ 下托铁地板（定理 3）
+                </text>
+                <text x="80" y="486" fill={COLORS.textPrimary} fontSize="21" fontWeight="600">
+                  高度下限 ＝【大怪兽】− 小损耗
+                </text>
+                <text x="840" y="468" textAnchor="end" fill={COLORS.zetaViolet} fontSize="20" fontWeight="700">
+                  好比「非零整数 ≥ 1」↑
+                </text>
+              </g>
+            </svg>
           </div>
 
-          {/* Right: Cancellation Payoff Box */}
+          {/* Right: Super Clean Plain-Language Cancellation Takeaway */}
           <div
             style={{
-              padding: '34px 36px',
+              padding: '32px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.criticalGold}88`,
@@ -873,90 +1049,85 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               flexDirection: 'column',
               justifyContent: 'center',
               gap: 24,
-              opacity: 0.25 + 0.75 * resultPop,
-              transform: `scale(${0.92 + 0.08 * resultPop})`,
+              opacity: 0.25 + 0.75 * payoffPop,
+              transform: `scale(${0.92 + 0.08 * payoffPop})`,
             }}
           >
-            <div style={{ fontSize: 20, color: COLORS.criticalGold, fontWeight: 700 }}>
-              上下界一合并，奇迹发生：
+            <div style={{ fontSize: 24, color: COLORS.criticalGold, fontWeight: 800 }}>
+              就像两个人站在同一块巨石上比身高：
+            </div>
+            <div style={{ fontSize: 21, color: COLORS.textSecondary, lineHeight: 1.6 }}>
+              巨石到底有多高根本无所谓——只要把两边相同的<strong style={{ color: COLORS.poleCoral }}>「大怪兽」</strong>同时减掉，立刻就能看清真相！
             </div>
 
+            {/* Visual pill equation */}
             <div
               style={{
-                padding: '22px 20px',
+                padding: '20px 22px',
                 borderRadius: 18,
-                backgroundColor: 'rgba(5, 8, 20, 0.85)',
+                backgroundColor: 'rgba(5, 8, 20, 0.86)',
                 border: `1px solid ${COLORS.borderBright}`,
-                fontFamily: FONTS.mono,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
                 fontSize: 22,
-                lineHeight: 1.6,
-                color: COLORS.textSecondary,
+                fontWeight: 700,
                 textAlign: 'center',
-                whiteSpace: 'nowrap',
               }}
             >
               <div>
-                <span style={{ textDecoration: 'line-through', color: COLORS.poleCoral }}>
-                  h_main
-                </span>{' '}
-                − 误差 ≤ 体积 ≤{' '}
-                <span style={{ textDecoration: 'line-through', color: COLORS.poleCoral }}>
-                  h_main
-                </span>{' '}
-                − m·rem + 误差
+                <span style={{ textDecoration: 'line-through', color: COLORS.poleCoral }}>大怪兽</span>
+                {' − 小损耗  ≤  '}
+                <span style={{ textDecoration: 'line-through', color: COLORS.poleCoral }}>大怪兽</span>
+                {' − m倍破绽 + 小损耗'}
               </div>
             </div>
 
-            <div style={{ textAlign: 'center', fontSize: 32, color: COLORS.harmonicGreen, fontWeight: 800 }}>
-              ⇓ 抵消 h_main ⇓
+            <div style={{ textAlign: 'center', fontSize: 28, color: COLORS.harmonicGreen, fontWeight: 800 }}>
+              ⇓ 直接约掉大怪兽 ⇓
             </div>
 
             <div
               style={{
-                padding: '26px 30px',
+                padding: '24px 26px',
                 borderRadius: 20,
-                backgroundColor: 'rgba(52, 211, 153, 0.14)',
+                backgroundColor: 'rgba(52, 211, 153, 0.16)',
                 border: `2px solid ${COLORS.harmonicGreen}`,
                 textAlign: 'center',
               }}
             >
-              <div
-                style={{
-                  fontFamily: FONTS.mono,
-                  fontSize: 44,
-                  fontWeight: 800,
-                  color: COLORS.harmonicGreen,
-                }}
-              >
-                m · rem ≤ 误差(m²)
+              <div style={{ fontSize: 34, fontWeight: 800, color: COLORS.harmonicGreen }}>
+                m 倍破绽 ≤ 工具损耗
               </div>
               <div style={{ fontSize: 20, color: COLORS.textPrimary, marginTop: 10 }}>
-                素数分布的剩余误差 <strong style={{ fontFamily: FONTS.mono }}>rem</strong> 被牢牢卡死！
+                破绽被天花板和地板死死锁住了！
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* STAGE 3 (Line 5): Optimal Balance m ≈ √x -> Lock All Zeros onto 0.5 Line */}
+      {/* ===================================================================== */}
+      {/* STAGE 3 (Line 5): 找甜点 — 动态滑块找到最划算级数 → 所有零点乖乖归队！   */}
+      {/* ===================================================================== */}
       {stage3Op > 0.01 && (
         <div
           style={{
             position: 'absolute',
-            top: 256,
+            top: 254,
             left: 64,
             right: 64,
-            height: 640,
+            height: 644,
             display: 'grid',
-            gridTemplateColumns: '1.22fr 0.78fr',
+            gridTemplateColumns: '1.18fr 0.82fr',
             gap: 28,
             opacity: stage3Op,
           }}
         >
-          {/* Left: Linear Gain vs Quadratic Cost Chart */}
+          {/* Left: Live Animated Slider + Power vs Wear Tug-of-War */}
           <div
             style={{
-              padding: '28px 34px',
+              padding: '26px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1px solid ${COLORS.borderBright}`,
@@ -967,133 +1138,139 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           >
             <div>
               <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.textPrimary }}>
-                Claude 的点睛之笔：在「线性收益」与「平方代价」间选出最佳链长
+                放大镜串几级最划算？Claude 精准停在「黄金甜点」！
               </div>
               <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 6 }}>
-                提升步数 <span style={{ fontFamily: FONTS.mono, color: COLORS.criticalGold }}>m</span> 越大，整除收益线性增加，但控制分母的误差代价按 <span style={{ fontFamily: FONTS.mono, color: COLORS.poleCoral }}>m²</span> 增长
+                串太少抓不住破绽；串太多工具损耗滚雪球暴涨；停在刚刚好的中间点，威力最大！
               </div>
             </div>
 
-            <svg width="100%" height="440" viewBox="0 0 900 440">
-              {/* Axes */}
-              <line x1="84" y1="390" x2="852" y2="390" stroke={COLORS.gridAxis} strokeWidth="2" />
-              <line x1="84" y1="42" x2="84" y2="390" stroke={COLORS.gridAxis} strokeWidth="2" />
-              <text x="845" y="422" textAnchor="end" fill={COLORS.textSecondary} fontSize="18" fontFamily={FONTS.mono}>
-                西塔提升链长 m →
+            {/* Live Twin Comparison Bars */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <span style={{ width: 204, whiteSpace: 'nowrap', fontSize: 19, fontWeight: 700, color: COLORS.harmonicGreen }}>
+                  抓破绽威力 (稳步涨)
+                </span>
+                <div style={{ flex: 1, height: 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      width: `${powerPct}%`,
+                      height: '100%',
+                      borderRadius: 999,
+                      background: `linear-gradient(90deg, ${COLORS.primeCyan}, ${COLORS.harmonicGreen})`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <span style={{ width: 204, whiteSpace: 'nowrap', fontSize: 19, fontWeight: 700, color: COLORS.poleCoral }}>
+                  工具损耗 (滚雪球)
+                </span>
+                <div style={{ flex: 1, height: 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      width: `${wearPct}%`,
+                      height: '100%',
+                      borderRadius: 999,
+                      background: `linear-gradient(90deg, ${COLORS.criticalGold}, ${COLORS.poleCoral})`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Clean Visual Curve + Live Sliding Knob */}
+            <svg width="100%" height="290" viewBox="0 0 860 290">
+              <line x1="64" y1="248" x2="800" y2="248" stroke={COLORS.gridAxis} strokeWidth="2" />
+              <line x1="64" y1="28" x2="64" y2="248" stroke={COLORS.gridAxis} strokeWidth="2" />
+
+              {/* Curves */}
+              <path d={dualCurve.quad} fill="none" stroke={COLORS.poleCoral} strokeWidth="4" />
+              <path d={dualCurve.lin} fill="none" stroke={COLORS.harmonicGreen} strokeWidth="4" />
+
+              <text x="640" y="54" fill={COLORS.poleCoral} fontSize="20" fontWeight="800">
+                损耗越往后越吃亏
               </text>
-              <text x="20" y="56" fill={COLORS.textSecondary} fontSize="18">
-                量级
+              <text x="630" y="196" fill={COLORS.harmonicGreen} fontSize="20" fontWeight="800">
+                抓破绽威力稳步涨
               </text>
 
-              {/* Quadratic cost curve (Coral) */}
-              <path
-                d={balanceCurves.quadPath}
-                fill="none"
-                stroke={COLORS.poleCoral}
-                strokeWidth="4.5"
-                strokeDasharray="1200"
-                strokeDashoffset={1200 * (1 - curveDraw)}
+              {/* Moving vertical cursor line */}
+              <line
+                x1={markerX}
+                y1={Math.min(markerYLin, markerYQuad)}
+                x2={markerX}
+                y2="248"
+                stroke={netMarginGood ? COLORS.criticalGold : COLORS.textSecondary}
+                strokeWidth="2.5"
+                strokeDasharray="6 5"
               />
-              {/* Linear gain line (Green) */}
-              <path
-                d={balanceCurves.linPath}
-                fill="none"
-                stroke={COLORS.harmonicGreen}
-                strokeWidth="4.5"
-                strokeDasharray="1200"
-                strokeDashoffset={1200 * (1 - curveDraw)}
+              <circle cx={markerX} cy={markerYLin} r="8" fill={COLORS.harmonicGreen} />
+              <circle cx={markerX} cy={markerYQuad} r="8" fill={COLORS.poleCoral} />
+
+              {/* Interactive Slider Track on X Axis */}
+              <circle
+                cx={markerX}
+                cy="248"
+                r="13"
+                fill={netMarginGood ? COLORS.criticalGold : COLORS.textPrimary}
+                stroke="#050814"
+                strokeWidth="3"
               />
-
-              {/* Curve labels */}
-              <text x="595" y="76" fill={COLORS.poleCoral} fontSize="22" fontWeight="700" opacity={curveDraw}>
-                分母误差代价 ∝ m²
+              <text x="80" y="280" fill={COLORS.textMuted} fontSize="17">
+                级数太少
               </text>
-              <text x="664" y="256" fill={COLORS.harmonicGreen} fontSize="22" fontWeight="700" opacity={curveDraw}>
-                素数整除收益 ∝ m
+              <text x="795" y="280" textAnchor="end" fill={COLORS.poleCoral} fontSize="17">
+                级数太多（太亏）
               </text>
 
-              {/* Sweet Spot Marker at m ≈ √x */}
-              <g opacity={sweetSpotPop}>
-                <line
-                  x1={balanceCurves.sweetX}
-                  y1={balanceCurves.sweetY}
-                  x2={balanceCurves.sweetX}
-                  y2="390"
-                  stroke={COLORS.criticalGold}
-                  strokeWidth="2.5"
-                  strokeDasharray="6 6"
-                />
-                <circle
-                  cx={balanceCurves.sweetX}
-                  cy={balanceCurves.sweetY}
-                  r="11"
-                  fill={COLORS.criticalGold}
-                />
-                <circle
-                  cx={balanceCurves.sweetX}
-                  cy={balanceCurves.sweetY}
-                  r="22"
-                  fill="none"
-                  stroke={COLORS.criticalGold}
-                  strokeWidth="2"
-                  opacity={0.55}
-                />
-                <rect
-                  x={balanceCurves.sweetX - 145}
-                  y={balanceCurves.sweetY - 82}
-                  width="290"
-                  height="54"
-                  rx="12"
-                  fill="rgba(5, 8, 20, 0.94)"
-                  stroke={COLORS.criticalGold}
-                  strokeWidth="2"
-                />
-                <text
-                  x={balanceCurves.sweetX}
-                  y={balanceCurves.sweetY - 48}
-                  textAnchor="middle"
-                  fill={COLORS.criticalGold}
-                  fontSize="24"
-                  fontWeight="800"
-                  fontFamily={FONTS.mono}
-                >
-                  最佳平衡点 m ≈ √x
-                </text>
-                <text
-                  x={balanceCurves.sweetX}
-                  y="424"
-                  textAnchor="middle"
-                  fill={COLORS.criticalGold}
-                  fontSize="22"
-                  fontWeight="800"
-                  fontFamily={FONTS.mono}
-                >
-                  m ≈ √x
-                </text>
-              </g>
+              {/* Golden Sweet Spot Pop Banner */}
+              {isLockedSweet && (
+                <g opacity={sweetPop}>
+                  <rect
+                    x={markerX - 165}
+                    y={Math.min(markerYLin, markerYQuad) - 74}
+                    width="330"
+                    height="52"
+                    rx="14"
+                    fill="rgba(5, 8, 20, 0.94)"
+                    stroke={COLORS.criticalGold}
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={markerX}
+                    y={Math.min(markerYLin, markerYQuad) - 41}
+                    textAnchor="middle"
+                    fill={COLORS.criticalGold}
+                    fontSize="22"
+                    fontWeight="800"
+                  >
+                    ★ 黄金甜点（约 √x 级）
+                  </text>
+                </g>
+              )}
             </svg>
 
             <div
               style={{
-                padding: '14px 22px',
+                padding: '13px 20px',
                 borderRadius: 14,
-                backgroundColor: 'rgba(251, 191, 36, 0.12)',
-                border: `1px solid ${COLORS.criticalGold}66`,
+                backgroundColor: 'rgba(251, 191, 36, 0.14)',
+                border: `1px solid ${COLORS.criticalGold}77`,
                 fontSize: 21,
-                fontWeight: 700,
+                fontWeight: 800,
                 color: COLORS.textPrimary,
                 textAlign: 'center',
               }}
             >
-              代入 <span style={{ fontFamily: FONTS.mono, color: COLORS.criticalGold }}>m ≈ √x</span> →
-              直接导出平方根级误差界 <span style={{ fontFamily: FONTS.mono, color: COLORS.harmonicGreen }}>rem ≪ y^(-1/2 + ε)</span>！
+              卡准最佳级数 → 素数波浪被彻底压进「安全水位」！
             </div>
           </div>
 
-          {/* Right: Final Lock-in on 0.5 Golden Line */}
+          {/* Right: Mischievous Zeros Snapping Back Onto 0.5 Golden Line! */}
           <div
             style={{
-              padding: '28px 32px',
+              padding: '26px 32px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.harmonicGreen}88`,
@@ -1106,67 +1283,95 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           >
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 20, color: COLORS.harmonicGreen, fontWeight: 700 }}>
-                回代朗道判别法 · 最终锁定
+                防波墙合拢 · 终极锁定
               </div>
               <div style={{ fontSize: 30, fontWeight: 800, marginTop: 6 }}>
-                所有零点被彻底钉死在 0.5 金线
+                所有零点乖乖归队 0.5 金线！
               </div>
             </div>
 
-            <svg width="100%" height="380" viewBox="0 0 480 380">
-              {/* Critical strip [0, 1] */}
-              <rect x="80" y="20" width="320" height="320" rx="14" fill="rgba(167, 139, 250, 0.08)" stroke={COLORS.borderSubtle} />
-
-              {/* Left & right exclusion walls closing in to 0.5 */}
+            <svg width="100%" height="390" viewBox="0 0 480 390">
+              {/* Critical strip box */}
               <rect
-                x="80"
-                y="20"
-                width={154 * lockClamp}
-                height="320"
-                fill="rgba(52, 211, 153, 0.14)"
+                x="76"
+                y="18"
+                width="328"
+                height="324"
+                rx="16"
+                fill="rgba(167, 139, 250, 0.08)"
+                stroke={COLORS.borderSubtle}
+              />
+
+              {/* Closing emerald exclusion shields from both sides */}
+              <rect
+                x="76"
+                y="18"
+                width={156 * wallCloseT}
+                height="324"
+                fill="rgba(52, 211, 153, 0.15)"
               />
               <rect
-                x={400 - 154 * lockClamp}
-                y="20"
-                width={154 * lockClamp}
-                height="320"
-                fill="rgba(52, 211, 153, 0.14)"
+                x={404 - 156 * wallCloseT}
+                y="18"
+                width={156 * wallCloseT}
+                height="324"
+                fill="rgba(52, 211, 153, 0.15)"
               />
               <line
-                x1={80 + 154 * lockClamp}
-                y1="20"
-                x2={80 + 154 * lockClamp}
-                y2="340"
+                x1={76 + 156 * wallCloseT}
+                y1="18"
+                x2={76 + 156 * wallCloseT}
+                y2="342"
                 stroke={COLORS.harmonicGreen}
-                strokeWidth="2.5"
+                strokeWidth="3"
                 strokeDasharray="6 4"
               />
               <line
-                x1={400 - 154 * lockClamp}
-                y1="20"
-                x2={400 - 154 * lockClamp}
-                y2="340"
+                x1={404 - 156 * wallCloseT}
+                y1="18"
+                x2={404 - 156 * wallCloseT}
+                y2="342"
                 stroke={COLORS.harmonicGreen}
-                strokeWidth="2.5"
+                strokeWidth="3"
                 strokeDasharray="6 4"
               />
 
-              {/* Golden critical line Re(s) = 0.5 */}
-              <line x1="240" y1="16" x2="240" y2="344" stroke={COLORS.criticalGold} strokeWidth="4" />
-              {[300, 248, 198, 146, 94, 48].map((cy) => (
-                <g key={cy}>
-                  <circle cx="240" cy={cy} r="13" fill="none" stroke={COLORS.criticalGold} opacity={0.45} />
-                  <circle cx="240" cy={cy} r="6.5" fill={COLORS.criticalGold} />
-                </g>
-              ))}
+              {/* Golden 0.5 Critical Line */}
+              <line x1="240" y1="14" x2="240" y2="346" stroke={COLORS.criticalGold} strokeWidth="4.5" />
 
-              <text x="80" y="366" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
+              {/* Animated Zeros: pushed smoothly onto x = 240 and turning gold! */}
+              {ROGUE_DOTS.map((d, idx) => {
+                const wiggle = Math.sin(frame * 0.25 + idx * 1.4) * 8 * (1 - wallCloseT);
+                const curX = 240 + d.initOffset * (1 - wallCloseT) + wiggle;
+                const locked = wallCloseT > 0.88;
+                return (
+                  <g key={d.y}>
+                    <circle
+                      cx={curX}
+                      cy={d.y}
+                      r={locked ? 16 : 11}
+                      fill="none"
+                      stroke={locked ? COLORS.criticalGold : COLORS.poleCoral}
+                      strokeWidth="2"
+                      opacity={locked ? 0.55 : 0.4}
+                    />
+                    <circle
+                      cx={curX}
+                      cy={d.y}
+                      r="7.5"
+                      fill={locked ? COLORS.criticalGold : COLORS.poleCoral}
+                    />
+                  </g>
+                );
+              })}
+
+              <text x="76" y="370" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
                 0
               </text>
-              <text x="240" y="368" textAnchor="middle" fill={COLORS.criticalGold} fontSize="22" fontWeight="800" fontFamily={FONTS.mono}>
-                Re(s) = 0.5
+              <text x="240" y="374" textAnchor="middle" fill={COLORS.criticalGold} fontSize="22" fontWeight="800" fontFamily={FONTS.mono}>
+                0.5 金色中轴线
               </text>
-              <text x="400" y="366" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
+              <text x="404" y="370" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
                 1
               </text>
             </svg>
@@ -1174,7 +1379,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             <div
               style={{
                 width: '100%',
-                padding: '16px 20px',
+                padding: '15px 20px',
                 borderRadius: 16,
                 backgroundColor: 'rgba(52, 211, 153, 0.16)',
                 border: `1.5px solid ${COLORS.harmonicGreen}`,
@@ -1184,7 +1389,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 color: COLORS.harmonicGreen,
               }}
             >
-              ✓ 广义黎曼猜想 (GRH) & 黎曼猜想 (RH) 证毕！
+              ✓ 167 年悬案告破：一个零点也跑不掉！
             </div>
           </div>
         </div>

@@ -585,7 +585,7 @@ export const Scene5Proved: React.FC<SceneProps> = ({
                 transform: 'scale(1.38)',
                 transformOrigin: '48% 72%',
               }}
-              highlightNote="175,187 模块零错误编译 · 多独立内核验证 · 仅用 propext / Classical.choice / Quot.sound"
+              highlightNote="175,187 个文件零错误通过 · 多套独立校验程序复核 · 仅用到三条最基础的数学公理"
               highlightColor={COLORS.primeCyan}
               opacity={mitIn}
               translateY={(1 - mitIn) * 22}
