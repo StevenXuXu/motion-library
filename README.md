@@ -16,6 +16,8 @@ motion-library/
 ├── package-lock.json                 # 全仓统一锁文件
 ├── tsconfig.base.json                # 全仓共享 TS 配置及 @vibe-motion/motion-library 路径映射
 ├── tsconfig.json                     # 公共动效库 TS 配置
+├── remotion.shared.ts                # 共享浏览器、按项目分隔的根目录编译缓存与公共库别名
+├── scripts/ensure-browser.mjs        # 自动安装/定位根目录的 Remotion 渲染浏览器
 ├── .gitignore                        # 忽略 node_modules、.agents/、各项目构建/渲染/音频资源目录
 ├── .agents/skills/                   # [Git 忽略] 通用 Remotion Agent Skills（本地环境目录，清单见 skills-lock.json）
 ├── skills-lock.json                  # Remotion Agent Skills 锁文件（用于恢复 .agents/skills/）
@@ -53,7 +55,7 @@ motion-library/
     └── study-math/                   # 示例项目：黎曼猜想数学科普视频
         ├── package.json              #   仅声明项目脚本与（可选）专属依赖，复用根目录公共依赖
         ├── tsconfig.json             #   继承 ../../tsconfig.base.json
-        ├── remotion.config.ts        #   配置 @vibe-motion/motion-library Webpack 别名
+        ├── remotion.config.ts        #   调用根目录 configureVideoProject，共享浏览器与缓存配置
         ├── public/                   #   [Git 忽略] 配音与背景音等静态音频目录（由 scripts/ 脚本生成）
         ├── scripts/                  #   TTS 配音与同步环境音生成脚本
         ├── src/                      #   视频场景、组合入口与旁白时间轴数据
@@ -66,7 +68,9 @@ motion-library/
 
 | 目录 / 路径 | 用途说明 | 如何在新环境中恢复 / 生成 |
 | --- | --- | --- |
-| `node_modules/` | 全仓共享依赖（含 Remotion / React / TS 及渲染二进制） | 在仓库根目录执行 `npm install` |
+| `node_modules/` | 全仓共享 npm 依赖（Remotion / React / TS 等） | 在仓库根目录执行 `npm install` |
+| `node_modules/.remotion/` | 全仓共享的渲染浏览器 | 首次加载视频项目配置时自动下载；也可在根目录执行 `npm run browser:ensure` |
+| `node_modules/.cache/webpack/<project>/` | 按项目分隔的编译缓存，保留 Remotion 的环境、版本和配置哈希隔离 | 构建或启动 Studio 时自动生成 |
 | `.agents/` | 本地 Remotion Agent Skills 目录（`.agents/skills/`） | 参照根目录 `skills-lock.json` 通过 Remotion skills CLI 安装恢复 |
 | `proj/*/public/`、`proj/*/audio/` | 各视频项目的配音、背景音等大体积音频资源目录 | 运行对应项目 `scripts/` 下的音频生成脚本（如 `generate-voiceover.mjs`、`generate-audio.mjs`） |
 | `proj/*/assets/`、`proj/*/src/assets/` | 各视频项目的插图、照片等大体积图片素材目录 | 按项目素材清单在本地准备对应图片文件 |
@@ -167,27 +171,19 @@ node proj/study-math/scripts/generate-audio.mjs
 }
 ```
 
-**`proj/<my-video>/remotion.config.ts`**（配置 `@vibe-motion/motion-library` 别名，使 Remotion 打包器直接解析根目录 `src/`）：
+**`proj/<my-video>/remotion.config.ts`**（复用浏览器、编译缓存和公共动效库别名）：
 
 ```ts
-import path from 'node:path';
-import { Config } from '@remotion/cli/config';
+import {configureVideoProject} from '../../remotion.shared';
 
-Config.setVideoImageFormat('jpeg');
-Config.setOverwriteOutput(true);
-Config.overrideWebpackConfig((currentConfiguration) => {
-  return {
-    ...currentConfiguration,
-    resolve: {
-      ...currentConfiguration.resolve,
-      alias: {
-        ...currentConfiguration.resolve?.alias,
-        '@vibe-motion/motion-library': path.resolve(__dirname, '../../src'),
-      },
-    },
-  };
-});
+configureVideoProject();
 ```
+
+共享配置适用于 `proj/*` 下的视频项目，也支持进入子项目后直接运行 `npx remotion ...`。
+浏览器由 Remotion 官方 `ensureBrowser()` 按当前版本和平台自动管理，只下载到根目录
+`node_modules/.remotion/`；编译缓存统一放在根目录 `node_modules/.cache/webpack/<project>/`，
+不同项目分别缓存。无需在视频子项目中创建或维护 `node_modules`（项目专属依赖出现版本冲突时，npm 仍可能生成嵌套依赖）。
+首次使用需联网下载浏览器；可以提前在仓库根目录运行 `npm run browser:ensure`。
 
 ### 2. 在代码中直接引用公共动效库
 
