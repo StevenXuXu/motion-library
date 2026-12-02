@@ -56,7 +56,8 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
   totalDurationFrames = 4120,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
 
   // Precompute subtle real |zeta(a + b*i)| backdrop inside the 0..1 Mystery Zone
   // for seamless visual continuity from Scene 3!
@@ -181,30 +182,42 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 102,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 102,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: isPortrait ? 'flex-start' : 'center',
+          gap: isPortrait ? 12 : 0,
           opacity: headerIn,
           transform: `translateY(${(1 - headerIn) * 16}px)`,
         }}
       >
-        <div style={{ fontSize: 42, fontWeight: 700 }}>
-          所有神秘的「零点」，是否全排在{' '}
-          <span style={{ color: COLORS.criticalGold }}>0.5 金色中轴线</span> 上？
+        <div style={{ fontSize: isPortrait ? 44 : 42, fontWeight: 800, lineHeight: 1.25 }}>
+          {isPortrait ? (
+            <>
+              所有神秘的「零点」，是否全排在
+              <br />
+              <span style={{ color: COLORS.criticalGold }}>0.5 金色中轴线</span> 上？
+            </>
+          ) : (
+            <>
+              所有神秘的「零点」，是否全排在{' '}
+              <span style={{ color: COLORS.criticalGold }}>0.5 金色中轴线</span> 上？
+            </>
+          )}
         </div>
         <div
           style={{
-            padding: '10px 22px',
+            padding: isPortrait ? '10px 24px' : '10px 22px',
             borderRadius: 14,
             backgroundColor: 'rgba(251, 191, 36, 0.14)',
             border: '1px solid rgba(251, 191, 36, 0.45)',
             fontFamily: FONTS.mono,
-            fontSize: 22,
+            fontSize: isPortrait ? 28 : 22,
             color: COLORS.criticalGold,
-            fontWeight: 700,
+            fontWeight: 800,
           }}
         >
           已点亮零点：{hitCount} / 5
@@ -215,22 +228,24 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 176,
-          left: 64,
-          right: 64,
-          height: 700,
+          top: isPortrait ? 326 : 176,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          height: isPortrait ? 1326 : 700,
           display: 'flex',
-          gap: 36,
+          flexDirection: isPortrait ? 'column' : 'row',
+          gap: isPortrait ? 20 : 36,
         }}
       >
         {/* LEFT PANEL: Zoomed-in 0..1 Mystery Strip of the Same 2D Map */}
         <div
           style={{
             flex: 1,
+            minHeight: 0,
             borderRadius: 24,
             backgroundColor: COLORS.bgPanel,
             border: `1px solid ${COLORS.borderSubtle}`,
-            padding: '22px 26px',
+            padding: '18px 22px',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -240,18 +255,23 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 12,
+              marginBottom: 8,
             }}
           >
-            <span style={{ fontSize: 25, fontWeight: 700 }}>
+            <span style={{ fontSize: isPortrait ? 30 : 25, fontWeight: 800 }}>
               放大二维地图：0 到 1 神秘地带
             </span>
-            <span style={{ fontSize: 17, color: COLORS.textSecondary }}>
-              横坐标 0 ~ 1 · 纵坐标持续升高
+            <span style={{ fontSize: isPortrait ? 22 : 17, color: COLORS.textSecondary }}>
+              横坐标 0 ~ 1
             </span>
           </div>
 
-          <svg width={LEFT_W} height={LEFT_H} viewBox={`0 0 ${LEFT_W} ${LEFT_H}`}>
+          <svg
+            width={isPortrait ? '100%' : LEFT_W}
+            height={isPortrait ? '100%' : LEFT_H}
+            viewBox={`0 0 ${LEFT_W} ${LEFT_H}`}
+            style={isPortrait ? { flex: 1, minHeight: 0 } : undefined}
+          >
             {/* Subtle real |zeta| heatmap backdrop for seamless visual continuity */}
             <g opacity={stripFade}>
               {stripHeatCells.map((cell, i) => (
@@ -315,9 +335,9 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
                 />
                 <text
                   x={mapLeftX(0) - 18}
-                  y={mapLeftY(v) + 6}
+                  y={mapLeftY(v) + 7}
                   fill={COLORS.textSecondary}
-                  fontSize={16}
+                  fontSize={isPortrait ? 22 : 16}
                   fontFamily={FONTS.mono}
                   textAnchor="end"
                 >
@@ -338,9 +358,9 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
             />
             <text
               x={mapLeftX(0.5)}
-              y={26}
+              y={28}
               fill={COLORS.criticalGold}
-              fontSize={22}
+              fontSize={isPortrait ? 26 : 22}
               fontWeight={800}
               textAnchor="middle"
               opacity={criticalLineGrow}
@@ -349,9 +369,9 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
             </text>
             <text
               x={mapLeftX(0.5)}
-              y={LEFT_H - 18}
+              y={LEFT_H - 16}
               fill={COLORS.criticalGold}
-              fontSize={22}
+              fontSize={isPortrait ? 26 : 22}
               fontFamily={FONTS.mono}
               fontWeight={800}
               textAnchor="middle"
@@ -427,7 +447,7 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
                     x={cx + 20}
                     y={cy + labelOffsetY}
                     fill={COLORS.criticalGold}
-                    fontSize={16}
+                    fontSize={isPortrait ? 22 : 16}
                     fontWeight={800}
                     textAnchor="start"
                     style={{ paintOrder: 'stroke', stroke: '#070E21', strokeWidth: 5 }}
@@ -462,10 +482,11 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
         <div
           style={{
             flex: 1,
+            minHeight: 0,
             borderRadius: 24,
             backgroundColor: COLORS.bgPanel,
             border: `1px solid ${originFlash > 0.3 ? 'rgba(251, 191, 36, 0.55)' : COLORS.borderSubtle}`,
-            padding: '22px 26px',
+            padding: '20px 24px',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -475,25 +496,30 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 12,
+              marginBottom: 8,
             }}
           >
-            <span style={{ fontSize: 25, fontWeight: 700 }}>
+            <span style={{ fontSize: isPortrait ? 30 : 25, fontWeight: 800 }}>
               箭头终点的运动轨迹
             </span>
             <span
               style={{
-                fontSize: 18,
+                fontSize: isPortrait ? 24 : 18,
                 fontFamily: FONTS.mono,
                 color: originFlash > 0.3 ? COLORS.criticalGold : COLORS.textSecondary,
-                fontWeight: originFlash > 0.3 ? 800 : 500,
+                fontWeight: originFlash > 0.3 ? 800 : 600,
               }}
             >
               终点距中心 0：{currentPt.mag.toFixed(2)}
             </span>
           </div>
 
-          <svg width={RIGHT_W} height={RIGHT_H} viewBox={`0 0 ${RIGHT_W} ${RIGHT_H}`}>
+          <svg
+            width={isPortrait ? '100%' : RIGHT_W}
+            height={isPortrait ? '100%' : RIGHT_H}
+            viewBox={`0 0 ${RIGHT_W} ${RIGHT_H}`}
+            style={isPortrait ? { flex: 1, minHeight: 0 } : undefined}
+          >
             <defs>
               <linearGradient id="zetaTrailSimple" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={COLORS.primeCyan} />
@@ -505,9 +531,9 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
             {/* Context subtitle inside top-left of right chart */}
             <text
               x={14}
-              y={24}
+              y={28}
               fill={COLORS.textSecondary}
-              fontSize={16}
+              fontSize={isPortrait ? 22 : 16}
             >
               白点 = 上一幕全部箭头连完后的最终落脚点
             </text>
@@ -563,7 +589,7 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
               x={originX - 24}
               y={originY - 24}
               fill={COLORS.criticalGold}
-              fontSize={20}
+              fontSize={isPortrait ? 26 : 20}
               fontWeight={800}
               textAnchor="end"
               style={{ paintOrder: 'stroke', stroke: '#0B1225', strokeWidth: 7 }}
@@ -572,9 +598,9 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
             </text>
             <text
               x={originX - 24}
-              y={originY + 34}
+              y={originY + 38}
               fill={COLORS.textSecondary}
-              fontSize={16}
+              fontSize={isPortrait ? 21 : 16}
               textAnchor="end"
               style={{ paintOrder: 'stroke', stroke: '#0B1225', strokeWidth: 6 }}
             >
@@ -585,20 +611,20 @@ export const Scene3CriticalLine: React.FC<SceneProps> = ({
             {originFlash > 0.25 && activeHitNumber > 0 && (
               <g opacity={Math.min(1, originFlash * 1.4)}>
                 <rect
-                  x={originX - 188}
-                  y={originY - 82}
-                  width={158}
-                  height={40}
+                  x={originX - (isPortrait ? 222 : 188)}
+                  y={originY - 88}
+                  width={isPortrait ? 194 : 158}
+                  height={isPortrait ? 46 : 40}
                   rx={10}
                   fill="rgba(251, 191, 36, 0.2)"
                   stroke={COLORS.criticalGold}
                   strokeWidth={1.8}
                 />
                 <text
-                  x={originX - 109}
-                  y={originY - 56}
+                  x={originX - (isPortrait ? 125 : 109)}
+                  y={originY - 58}
                   fill={COLORS.criticalGold}
-                  fontSize={17}
+                  fontSize={isPortrait ? 22 : 17}
                   fontWeight={800}
                   textAnchor="middle"
                 >

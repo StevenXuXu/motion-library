@@ -16,7 +16,8 @@ interface SubtitleOverlayProps {
 
 export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
   const currentMs = (frame / fps) * 1000;
 
   // Find active caption (allow 120ms gentle tail hold so transitions feel smooth)
@@ -44,9 +45,9 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions }) =>
     <div
       style={{
         position: 'absolute',
-        bottom: 24,
-        left: 0,
-        right: 0,
+        bottom: isPortrait ? 46 : 24,
+        left: isPortrait ? 24 : 0,
+        right: isPortrait ? 24 : 0,
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
@@ -56,12 +57,12 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions }) =>
       <div
         style={{
           position: 'relative',
-          maxWidth: 1520,
-          padding: '15px 38px 18px',
-          borderRadius: 18,
-          backgroundColor: 'rgba(5, 8, 20, 0.88)',
-          border: `1px solid rgba(251, 191, 36, 0.28)`,
-          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
+          maxWidth: isPortrait ? 1032 : 1520,
+          padding: isPortrait ? '18px 26px 22px' : '15px 38px 18px',
+          borderRadius: isPortrait ? 24 : 18,
+          backgroundColor: 'rgba(5, 8, 20, 0.92)',
+          border: `1.5px solid rgba(251, 191, 36, 0.38)`,
+          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.62)',
           opacity,
           transform: `translateY(${translateY}px)`,
           overflow: 'hidden',
@@ -70,13 +71,13 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions }) =>
         <div
           style={{
             fontFamily: FONTS.sans,
-            fontSize: 33,
-            fontWeight: 600,
+            fontSize: isPortrait ? 44 : 33,
+            fontWeight: isPortrait ? 700 : 600,
             color: COLORS.textPrimary,
-            letterSpacing: 1,
-            lineHeight: 1.3,
+            letterSpacing: isPortrait ? 0.3 : 1,
+            lineHeight: isPortrait ? 1.34 : 1.3,
             textAlign: 'center',
-            textShadow: '0 2px 8px rgba(0, 0, 0, 0.65)',
+            textShadow: '0 2px 8px rgba(0, 0, 0, 0.72)',
           }}
         >
           {active.text}
@@ -87,7 +88,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({ captions }) =>
             position: 'absolute',
             bottom: 0,
             left: 0,
-            height: 3,
+            height: isPortrait ? 4 : 3,
             width: `${progress * 100}%`,
             background: `linear-gradient(90deg, ${COLORS.primeCyan}, ${COLORS.criticalGold})`,
             opacity: 0.85,

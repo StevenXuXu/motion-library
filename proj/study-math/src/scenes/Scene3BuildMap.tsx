@@ -72,7 +72,8 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
   totalDurationFrames = 4120,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
 
   // Read exact frame timings of the 6 narration lines in buildMap
   const lines = useMemo(() => getSceneLineTimings('buildMap'), []);
@@ -336,17 +337,19 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 100,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 100,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: isPortrait ? 'flex-start' : 'center',
+          gap: isPortrait ? 12 : 0,
           opacity: headerIn,
           transform: `translateY(${(1 - headerIn) * 16}px)`,
         }}
       >
-        <div style={{ fontSize: 40, fontWeight: 700 }}>
+        <div style={{ fontSize: isPortrait ? 40 : 40, fontWeight: 800, lineHeight: 1.25 }}>
           每个数字造一根
           <span style={{ color: COLORS.primeCyan }}>「旋转箭头」</span>
           ，终点距离涂成
@@ -356,14 +359,14 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
         <div
           style={{
             display: 'flex',
-            gap: 12,
+            gap: 14,
             fontFamily: FONTS.mono,
-            fontSize: 19,
+            fontSize: isPortrait ? 28 : 19,
           }}
         >
           <div
             style={{
-              padding: '8px 16px',
+              padding: isPortrait ? '10px 20px' : '8px 16px',
               borderRadius: 12,
               backgroundColor: isAdjustingA
                 ? 'rgba(56, 189, 248, 0.26)'
@@ -378,7 +381,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
           </div>
           <div
             style={{
-              padding: '8px 16px',
+              padding: isPortrait ? '10px 20px' : '8px 16px',
               borderRadius: 12,
               backgroundColor: isAdjustingB
                 ? 'rgba(167, 139, 250, 0.28)'
@@ -398,22 +401,24 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 170,
-          left: 64,
-          right: 64,
-          height: 706,
+          top: isPortrait ? 326 : 170,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          height: isPortrait ? 1326 : 706,
           display: 'flex',
-          gap: 36,
+          flexDirection: isPortrait ? 'column' : 'row',
+          gap: isPortrait ? 18 : 36,
         }}
       >
         {/* LEFT PANEL: The 2D Map Being Painted */}
         <div
           style={{
-            flex: 1,
+            flex: isPortrait ? 0.88 : 1,
+            minHeight: 0,
             borderRadius: 24,
             backgroundColor: COLORS.bgPanel,
             border: `1px solid ${isStampingDistance || isZeroPit ? 'rgba(251, 191, 36, 0.45)' : COLORS.borderSubtle}`,
-            padding: '20px 26px',
+            padding: '16px 22px',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -423,18 +428,23 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 8,
+              marginBottom: 6,
             }}
           >
-            <span style={{ fontSize: 24, fontWeight: 700 }}>
-              第一步：在二维地图上选一个坐标
+            <span style={{ fontSize: isPortrait ? 30 : 24, fontWeight: 800 }}>
+              第一步：在二维地图上选坐标
             </span>
-            <span style={{ fontSize: 17, color: COLORS.textSecondary }}>
-              越亮 = 距离越远 · 金点 = 距离为 0
+            <span style={{ fontSize: isPortrait ? 22 : 17, color: COLORS.textSecondary }}>
+              越亮=距离越远 · 金点=0
             </span>
           </div>
 
-          <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
+          <svg
+            width={isPortrait ? '100%' : MAP_W}
+            height={isPortrait ? '100%' : MAP_H}
+            viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+            style={isPortrait ? { flex: 1, minHeight: 0 } : undefined}
+          >
             {/* Subtle coordinate grid */}
             {[0.5, 1.0, 1.5, 2.0, 2.5].map((aVal) => (
               <line
@@ -586,9 +596,9 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                       ? COLORS.criticalGold
                       : COLORS.textSecondary
                   }
-                  fontSize={16}
+                  fontSize={isPortrait ? 22 : 16}
                   fontFamily={FONTS.mono}
-                  fontWeight={aVal === 0.5 && goldLineReveal > 0.2 ? 800 : 500}
+                  fontWeight={aVal === 0.5 && goldLineReveal > 0.2 ? 800 : 600}
                   textAnchor="middle"
                 >
                   {aVal}
@@ -597,9 +607,9 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
             ))}
             <text
               x={(MAP_PAD_L + MAP_W - MAP_PAD_R) / 2}
-              y={MAP_H - 6}
+              y={MAP_H - 4}
               fill={isAdjustingA ? COLORS.primeCyan : COLORS.textSecondary}
-              fontSize={18}
+              fontSize={isPortrait ? 23 : 18}
               fontWeight={700}
               textAnchor="middle"
             >
@@ -618,9 +628,9 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                 />
                 <text
                   x={MAP_PAD_L - 14}
-                  y={mapCoordY(bVal) + 5}
+                  y={mapCoordY(bVal) + 7}
                   fill={COLORS.textSecondary}
-                  fontSize={16}
+                  fontSize={isPortrait ? 22 : 16}
                   fontFamily={FONTS.mono}
                   textAnchor="end"
                 >
@@ -632,7 +642,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
               x={22}
               y={(MAP_PAD_T + MAP_H - MAP_PAD_B) / 2}
               fill={isAdjustingB ? COLORS.zetaViolet : COLORS.textSecondary}
-              fontSize={18}
+              fontSize={isPortrait ? 23 : 18}
               fontWeight={700}
               textAnchor="middle"
               transform={`rotate(-90, 22, ${(MAP_PAD_T + MAP_H - MAP_PAD_B) / 2})`}
@@ -735,11 +745,12 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
         {/* RIGHT PANEL: Head-to-Tail Arrows + Live 4-Arrow Construction Recipe */}
         <div
           style={{
-            flex: 1,
+            flex: isPortrait ? 1.12 : 1,
+            minHeight: 0,
             borderRadius: 24,
             backgroundColor: COLORS.bgPanel,
             border: `1px solid ${isShowingRecipe || isAdjustingA || isAdjustingB ? 'rgba(56, 189, 248, 0.42)' : COLORS.borderSubtle}`,
-            padding: '20px 26px',
+            padding: '16px 22px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -753,15 +764,15 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
               alignItems: 'center',
             }}
           >
-            <span style={{ fontSize: 24, fontWeight: 700 }}>
-              第二步：把 1, 2, 3, 4… 变箭头首尾相连
+            <span style={{ fontSize: isPortrait ? 29 : 24, fontWeight: 800 }}>
+              第二步：把 1, 2, 3, 4… 变箭头相连
             </span>
             <span
               style={{
-                fontSize: 19,
+                fontSize: isPortrait ? 24 : 19,
                 fontFamily: FONTS.mono,
-                fontWeight: 700,
-                padding: '4px 12px',
+                fontWeight: 800,
+                padding: '5px 14px',
                 borderRadius: 10,
                 backgroundColor: isZeroPit
                   ? 'rgba(251, 191, 36, 0.16)'
@@ -777,7 +788,12 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
           </div>
 
           {/* Upper SVG: Spinning Head-to-Tail Arrow Chain */}
-          <svg width={VEC_W} height={VEC_H} viewBox={`0 0 ${VEC_W} ${VEC_H}`}>
+          <svg
+            width={isPortrait ? '100%' : VEC_W}
+            height={isPortrait ? '100%' : VEC_H}
+            viewBox={`0 0 ${VEC_W} ${VEC_H}`}
+            style={isPortrait ? { flex: 1, minHeight: 0 } : undefined}
+          >
             {/* Active phase pill in top-left of SVG */}
             <g transform="translate(8, 8)">
               <rect
@@ -924,9 +940,9 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
             <circle cx={ORIGIN_X} cy={ORIGIN_Y} r={6} fill={COLORS.criticalGold} />
             <text
               x={ORIGIN_X - 16}
-              y={ORIGIN_Y + 26}
+              y={ORIGIN_Y + 28}
               fill={COLORS.criticalGold}
-              fontSize={17}
+              fontSize={isPortrait ? 23 : 17}
               fontWeight={800}
               textAnchor="end"
               style={{ paintOrder: 'stroke', stroke: '#0B1225', strokeWidth: 5 }}
@@ -995,18 +1011,18 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                   <rect
                     x={calloutX}
                     y={calloutY}
-                    width={176}
-                    height={38}
+                    width={isPortrait ? 224 : 176}
+                    height={isPortrait ? 44 : 38}
                     rx={10}
                     fill="rgba(5, 8, 20, 0.9)"
                     stroke={isStampingDistance ? COLORS.criticalGold : COLORS.harmonicGreen}
                     strokeWidth={isStampingDistance ? 2 : 1.3}
                   />
                   <text
-                    x={calloutX + 88}
-                    y={calloutY + 24}
+                    x={calloutX + (isPortrait ? 112 : 88)}
+                    y={calloutY + (isPortrait ? 30 : 24)}
                     fill={isStampingDistance ? COLORS.criticalGold : COLORS.harmonicGreen}
-                    fontSize={16}
+                    fontSize={isPortrait ? 22 : 16}
                     fontWeight={800}
                     textAnchor="middle"
                   >
@@ -1023,7 +1039,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
               borderRadius: 16,
               backgroundColor: 'rgba(6, 11, 26, 0.84)',
               border: `1px solid ${isShowingRecipe || isAdjustingA || isAdjustingB ? 'rgba(56, 189, 248, 0.36)' : COLORS.borderSubtle}`,
-              padding: '12px 18px',
+              padding: isPortrait ? '14px 18px' : '12px 18px',
             }}
           >
             <div
@@ -1034,20 +1050,20 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                 marginBottom: 10,
               }}
             >
-              <span style={{ fontSize: 16, fontWeight: 700, color: COLORS.textPrimary }}>
-                每根箭头怎么造？（自然数由素数拼成，全部打包进来）
+              <span style={{ fontSize: isPortrait ? 23 : 16, fontWeight: 700, color: COLORS.textPrimary }}>
+                {isPortrait ? '每根箭头怎么造？' : '每根箭头怎么造？（自然数由素数拼成，全部打包进来）'}
               </span>
-              <span style={{ fontSize: 14, color: COLORS.textSecondary }}>
-                <span style={{ color: COLORS.primeCyan, fontWeight: 700 }}>长短</span> 由横坐标控制 ·{' '}
-                <span style={{ color: COLORS.zetaViolet, fontWeight: 700 }}>转角</span> 由纵坐标控制
+              <span style={{ fontSize: isPortrait ? 21 : 14, color: COLORS.textSecondary }}>
+                <span style={{ color: COLORS.primeCyan, fontWeight: 700 }}>长短</span> 看横坐标 ·{' '}
+                <span style={{ color: COLORS.zetaViolet, fontWeight: 700 }}>转角</span> 看纵坐标
               </span>
             </div>
 
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: 12,
+                gridTemplateColumns: isPortrait ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+                gap: isPortrait ? 12 : 12,
               }}
             >
               {RULE_ITEMS.map((item) => {
@@ -1065,7 +1081,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                       borderRadius: 12,
                       backgroundColor: 'rgba(15, 23, 46, 0.82)',
                       border: `1px solid ${appeared ? 'rgba(148, 163, 184, 0.24)' : 'rgba(148, 163, 184, 0.08)'}`,
-                      padding: '8px 12px',
+                      padding: isPortrait ? '10px 16px' : '8px 12px',
                       opacity: appeared ? 1 : 0.28,
                       display: 'flex',
                       flexDirection: 'column',
@@ -1082,7 +1098,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                       <span
                         style={{
                           fontFamily: FONTS.mono,
-                          fontSize: 17,
+                          fontSize: isPortrait ? 24 : 17,
                           fontWeight: 800,
                           color: item.color,
                         }}
@@ -1091,14 +1107,14 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                       </span>
                       <span
                         style={{
-                          fontSize: 12,
-                          padding: '1px 7px',
+                          fontSize: isPortrait ? 18 : 12,
+                          padding: isPortrait ? '2px 10px' : '1px 7px',
                           borderRadius: 999,
                           backgroundColor: item.isPrime
                             ? 'rgba(56, 189, 248, 0.18)'
                             : 'rgba(148, 163, 184, 0.14)',
                           color: item.isPrime ? COLORS.primeCyan : COLORS.textSecondary,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {item.tag}
@@ -1106,22 +1122,22 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                     </div>
 
                     {/* Length bar + spinning mini dial */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ flex: 1 }}>
                         <div
                           style={{
-                            fontSize: 12,
+                            fontSize: isPortrait ? 20 : 12,
                             fontFamily: FONTS.mono,
                             color: isAdjustingA ? COLORS.primeCyan : COLORS.textSecondary,
-                            fontWeight: isAdjustingA ? 700 : 500,
-                            marginBottom: 4,
+                            fontWeight: isAdjustingA ? 700 : 600,
+                            marginBottom: 5,
                           }}
                         >
                           长 {len.toFixed(2)}
                         </div>
                         <div
                           style={{
-                            height: 6,
+                            height: isPortrait ? 8 : 6,
                             borderRadius: 4,
                             backgroundColor: 'rgba(148, 163, 184, 0.16)',
                             overflow: 'hidden',
@@ -1140,7 +1156,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
 
                       {/* Mini rotation angle compass */}
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <svg width={36} height={36} viewBox="0 0 36 36">
+                        <svg width={isPortrait ? 44 : 36} height={isPortrait ? 44 : 36} viewBox="0 0 36 36">
                           <circle
                             cx={18}
                             cy={18}
@@ -1164,7 +1180,7 @@ export const Scene3BuildMap: React.FC<SceneProps> = ({
                         </svg>
                         <span
                           style={{
-                            fontSize: 11,
+                            fontSize: isPortrait ? 17 : 11,
                             fontFamily: FONTS.mono,
                             color: isAdjustingB ? COLORS.zetaViolet : COLORS.textMuted,
                             marginTop: -2,

@@ -48,7 +48,9 @@ export const Scene5Outro: React.FC<SceneProps> = ({
   totalDurationFrames = 8065,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
+  const centerX = width / 2;
 
   const lines = useMemo(() => getSceneLineTimings('outro'), []);
   const cardTriggers = [
@@ -68,8 +70,8 @@ export const Scene5Outro: React.FC<SceneProps> = ({
     >
       {/* Subtle golden centerline bookend echoing Scene 1 */}
       <svg
-        width="1920"
-        height="1080"
+        width={width}
+        height={height}
         style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
       >
         <defs>
@@ -80,12 +82,12 @@ export const Scene5Outro: React.FC<SceneProps> = ({
           </linearGradient>
         </defs>
         <line
-          x1={960}
+          x1={centerX}
           y1={0}
-          x2={960}
-          y2={1080}
+          x2={centerX}
+          y2={height}
           stroke="url(#outroGoldBeam)"
-          strokeWidth={2.5}
+          strokeWidth={isPortrait ? 3.5 : 2.5}
         />
       </svg>
 
@@ -93,7 +95,7 @@ export const Scene5Outro: React.FC<SceneProps> = ({
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '48px 80px 136px',
+          padding: isPortrait ? '124px 34px 236px' : '48px 80px 136px',
         }}
       >
         {/* Top Banner + Wiki Proof Evidence Pill */}
@@ -101,7 +103,7 @@ export const Scene5Outro: React.FC<SceneProps> = ({
           style={{
             opacity: eqIn,
             transform: `scale(${0.92 + 0.08 * eqIn})`,
-            padding: '24px 52px',
+            padding: isPortrait ? '28px 30px' : '24px 52px',
             borderRadius: 24,
             backgroundColor: 'rgba(13, 21, 42, 0.92)',
             border: `1.5px solid ${COLORS.harmonicGreen}88`,
@@ -109,11 +111,14 @@ export const Scene5Outro: React.FC<SceneProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
+            textAlign: 'center',
+            width: isPortrait ? '100%' : undefined,
           }}
         >
-          <div style={{ fontSize: 44, fontWeight: 800, color: COLORS.textPrimary }}>
+          <div style={{ fontSize: isPortrait ? 48 : 44, fontWeight: 800, color: COLORS.textPrimary, lineHeight: 1.3 }}>
             历史翻开新篇章：
+            {isPortrait && <br />}
             <span style={{ color: COLORS.harmonicGreen }}>
               所有神秘零点，确证全在 0.5 金线上
             </span>
@@ -121,12 +126,13 @@ export const Scene5Outro: React.FC<SceneProps> = ({
           <div
             style={{
               fontFamily: FONTS.mono,
-              fontSize: 22,
+              fontSize: isPortrait ? 23 : 22,
               color: COLORS.criticalGold,
-              letterSpacing: 1.5,
+              letterSpacing: 0.4,
+              whiteSpace: 'nowrap',
             }}
           >
-            ∀ s ∈ ℂ, ζ(s) = 0 (非平凡) ⟹ Re(s) = ½ &nbsp;·&nbsp; ✓ Verified in Lean 4 (Nov 2026)
+            ∀ s ∈ ℂ, ζ(s) = 0 (非平凡) ⟹ Re(s) = ½ · ✓ Verified in Lean 4
           </div>
         </div>
 
@@ -135,20 +141,21 @@ export const Scene5Outro: React.FC<SceneProps> = ({
           style={{
             opacity: subIn,
             transform: `translateY(${(1 - subIn) * 16}px)`,
-            marginTop: 26,
+            marginTop: isPortrait ? 24 : 26,
             display: 'flex',
             alignItems: 'center',
-            gap: 20,
-            padding: '12px 24px',
-            borderRadius: 16,
+            gap: 18,
+            padding: isPortrait ? '16px 24px' : '12px 24px',
+            borderRadius: 18,
             backgroundColor: COLORS.bgPanel,
             border: `1px solid ${COLORS.borderSubtle}`,
+            width: isPortrait ? '100%' : undefined,
           }}
         >
           <div
             style={{
-              width: 112,
-              height: 54,
+              width: isPortrait ? 124 : 112,
+              height: isPortrait ? 60 : 54,
               borderRadius: 8,
               overflow: 'hidden',
               border: `1px solid ${COLORS.borderBright}`,
@@ -165,7 +172,7 @@ export const Scene5Outro: React.FC<SceneProps> = ({
               }}
             />
           </div>
-          <div style={{ fontSize: 24, color: COLORS.textSecondary }}>
+          <div style={{ fontSize: isPortrait ? 28 : 24, fontWeight: isPortrait ? 600 : 400, color: COLORS.textSecondary, lineHeight: 1.45 }}>
             人类直觉 <span style={{ color: COLORS.criticalGold }}>×</span> AI 深度推理{' '}
             <span style={{ color: COLORS.criticalGold }}>×</span> 形式化机器检验 —— 正在重塑基础数学的未来
           </div>
@@ -174,12 +181,12 @@ export const Scene5Outro: React.FC<SceneProps> = ({
         {/* Three easy-to-read cards with animated metric count-up synced to narration */}
         <div
           style={{
-            marginTop: 42,
+            marginTop: isPortrait ? 28 : 42,
             width: '100%',
-            maxWidth: 1680,
+            maxWidth: isPortrait ? 1012 : 1680,
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: 32,
+            gridTemplateColumns: isPortrait ? '1fr' : 'repeat(3, 1fr)',
+            gap: isPortrait ? 20 : 32,
           }}
         >
           {CARDS.map((c, idx) => {
@@ -205,20 +212,20 @@ export const Scene5Outro: React.FC<SceneProps> = ({
                 style={{
                   opacity: cardIn,
                   transform: `translateY(${(1 - cardIn) * 28}px)`,
-                  padding: '32px 34px',
+                  padding: isPortrait ? '26px 32px' : '32px 34px',
                   borderRadius: 24,
                   backgroundColor: COLORS.bgCard,
                   border: `1px solid ${COLORS.borderSubtle}`,
                   boxShadow: '0 16px 40px rgba(0, 0, 0, 0.35)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 12,
+                  gap: isPortrait ? 8 : 12,
                 }}
               >
                 <div
                   style={{
                     fontFamily: FONTS.mono,
-                    fontSize: 52,
+                    fontSize: isPortrait ? 64 : 52,
                     fontWeight: 800,
                     color: c.accent,
                     lineHeight: 1.1,
@@ -228,8 +235,8 @@ export const Scene5Outro: React.FC<SceneProps> = ({
                 </div>
                 <div
                   style={{
-                    fontSize: 25,
-                    fontWeight: 700,
+                    fontSize: isPortrait ? 33 : 25,
+                    fontWeight: 800,
                     color: COLORS.textPrimary,
                   }}
                 >
@@ -237,10 +244,10 @@ export const Scene5Outro: React.FC<SceneProps> = ({
                 </div>
                 <div
                   style={{
-                    fontSize: 20,
+                    fontSize: isPortrait ? 26 : 20,
                     color: COLORS.textSecondary,
-                    lineHeight: 1.6,
-                    marginTop: 4,
+                    lineHeight: 1.5,
+                    marginTop: 2,
                   }}
                 >
                   {c.desc}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { COLORS, FONTS } from '../theme';
 
 interface MathStageProps {
@@ -16,6 +16,8 @@ export const MathStage: React.FC<MathStageProps> = ({
   children,
 }) => {
   const frame = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const isPortrait = height > width;
   const driftX = (frame * 0.25) % 64;
   const driftY = (frame * 0.12) % 64;
 
@@ -32,8 +34,8 @@ export const MathStage: React.FC<MathStageProps> = ({
     >
       {/* Subtle drifting mathematical grid */}
       <svg
-        width="1920"
-        height="1080"
+        width={width}
+        height={height}
         style={{
           position: 'absolute',
           inset: 0,
@@ -57,7 +59,7 @@ export const MathStage: React.FC<MathStageProps> = ({
             />
           </pattern>
         </defs>
-        <rect width="1920" height="1080" fill="url(#math-grid)" />
+        <rect width={width} height={height} fill="url(#math-grid)" />
       </svg>
 
       {/* Top-left chapter badge */}
@@ -65,14 +67,17 @@ export const MathStage: React.FC<MathStageProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 40,
-            left: 64,
+            top: isPortrait ? 52 : 40,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : undefined,
+            width: isPortrait ? 'fit-content' : undefined,
+            maxWidth: isPortrait ? width - 68 : undefined,
             display: 'flex',
             alignItems: 'center',
             gap: 14,
-            padding: '10px 20px',
+            padding: isPortrait ? '12px 24px' : '10px 20px',
             borderRadius: 999,
-            backgroundColor: 'rgba(15, 23, 46, 0.72)',
+            backgroundColor: 'rgba(15, 23, 46, 0.82)',
             border: `1px solid ${COLORS.borderSubtle}`,
             backdropFilter: 'blur(8px)',
             zIndex: 20,
@@ -81,10 +86,11 @@ export const MathStage: React.FC<MathStageProps> = ({
           <span
             style={{
               fontFamily: FONTS.mono,
-              fontSize: 18,
-              fontWeight: 700,
+              fontSize: isPortrait ? 28 : 18,
+              fontWeight: 800,
               color: COLORS.criticalGold,
               letterSpacing: 1.5,
+              flexShrink: 0,
             }}
           >
             {chapterNumber}
@@ -92,16 +98,20 @@ export const MathStage: React.FC<MathStageProps> = ({
           <span
             style={{
               width: 1,
-              height: 16,
+              height: isPortrait ? 24 : 16,
               backgroundColor: COLORS.borderBright,
+              flexShrink: 0,
             }}
           />
           <span
             style={{
-              fontSize: 20,
-              fontWeight: 500,
+              fontSize: isPortrait ? 29 : 20,
+              fontWeight: 700,
               color: COLORS.textSecondary,
               letterSpacing: 0.5,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
             {chapterTitle}
@@ -120,7 +130,7 @@ export const MathStage: React.FC<MathStageProps> = ({
             bottom: 0,
             left: 0,
             right: 0,
-            height: 5,
+            height: isPortrait ? 8 : 5,
             backgroundColor: 'rgba(148, 163, 184, 0.14)',
             zIndex: 30,
           }}

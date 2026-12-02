@@ -42,7 +42,8 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
   totalDurationFrames = 1800,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
 
   const lines = useMemo(() => getSceneLineTimings('primes'), []);
   const l1Start = lines[1]?.startFrame ?? Math.round(durationInFrames * 0.36);
@@ -74,24 +75,34 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 102,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 102,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'baseline',
+          alignItems: isPortrait ? 'flex-start' : 'baseline',
+          gap: isPortrait ? 8 : 0,
           opacity: headerIn,
           transform: `translateY(${(1 - headerIn) * 18}px)`,
         }}
       >
-        <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: 1 }}>
-          素数像数字的「基本积木」，出现位置却忽远忽近
+        <div style={{ fontSize: isPortrait ? 46 : 44, fontWeight: 800, letterSpacing: 0.5, lineHeight: 1.25 }}>
+          {isPortrait ? (
+            <>
+              素数像数字的「基本积木」
+              <br />
+              出现位置却忽远忽近
+            </>
+          ) : (
+            '素数像数字的「基本积木」，出现位置却忽远忽近'
+          )}
         </div>
         <div
           style={{
-            fontSize: 22,
+            fontSize: isPortrait ? 28 : 22,
             color: COLORS.primeCyan,
-            fontWeight: 600,
+            fontWeight: 700,
           }}
         >
           只能被 1 和自己整除
@@ -102,10 +113,10 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 184,
-          left: 64,
-          right: 64,
-          padding: '24px 32px',
+          top: isPortrait ? 298 : 184,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          padding: isPortrait ? '22px 24px' : '24px 32px',
           borderRadius: 24,
           backgroundColor: COLORS.bgPanel,
           border: `1px solid ${COLORS.borderSubtle}`,
@@ -114,24 +125,26 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
         <div
           style={{
             display: 'flex',
+            flexDirection: isPortrait ? 'column' : 'row',
             justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 18,
+            alignItems: isPortrait ? 'flex-start' : 'center',
+            gap: isPortrait ? 8 : 0,
+            marginBottom: 16,
           }}
         >
-          <span style={{ fontSize: 22, color: COLORS.textSecondary }}>
+          <span style={{ fontSize: isPortrait ? 29 : 22, color: COLORS.textSecondary, fontWeight: 600 }}>
             在 1 到 30 里，亮起来的青色方块就是
-            <span style={{ color: COLORS.primeCyan, fontWeight: 700 }}>
+            <span style={{ color: COLORS.primeCyan, fontWeight: 800 }}>
               {' '}
               素数（质数）
             </span>
           </span>
           <span
             style={{
-              fontSize: 20,
+              fontSize: isPortrait ? 26 : 20,
               color: COLORS.criticalGold,
               opacity: sieveProgress,
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
             共 10 个：2, 3, 5, 7, 11, 13, 17, 19, 23, 29
@@ -141,8 +154,8 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(15, 1fr)',
-            gap: 14,
+            gridTemplateColumns: isPortrait ? 'repeat(6, 1fr)' : 'repeat(15, 1fr)',
+            gap: isPortrait ? 12 : 14,
           }}
         >
           {NUMBERS.map((n, idx) => {
@@ -161,13 +174,13 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
               <div
                 key={n}
                 style={{
-                  height: 74,
+                  height: isPortrait ? 72 : 74,
                   borderRadius: 14,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontFamily: FONTS.mono,
-                  fontSize: 28,
+                  fontSize: isPortrait ? 38 : 28,
                   fontWeight: prime ? 800 : 500,
                   color: prime ? '#04121F' : COLORS.textSecondary,
                   background: prime
@@ -195,13 +208,14 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 492,
-          left: 64,
-          right: 64,
-          height: 416,
+          top: isPortrait ? 856 : 492,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          height: isPortrait ? 798 : 416,
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 32,
+          gridTemplateColumns: isPortrait ? '1fr' : '1fr 1fr',
+          gridTemplateRows: isPortrait ? '1fr 1fr' : undefined,
+          gap: isPortrait ? 20 : 32,
         }}
       >
         {/* Left Card: Building Blocks Metaphor */}
@@ -210,7 +224,7 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
             borderRadius: 24,
             backgroundColor: COLORS.bgCard,
             border: '1px solid rgba(56, 189, 248, 0.35)',
-            padding: '28px 36px',
+            padding: isPortrait ? '24px 28px' : '28px 36px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -220,15 +234,15 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: COLORS.primeCyan }}>
+            <div style={{ fontSize: isPortrait ? 36 : 28, fontWeight: 800, color: COLORS.primeCyan }}>
               像搭乐高一样，拼出所有数字
             </div>
-            <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 6 }}>
+            <div style={{ fontSize: isPortrait ? 26 : 20, color: COLORS.textSecondary, marginTop: 6 }}>
               任何一个大于 1 的整数，都能拆成素数相乘
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: isPortrait ? 14 : 18 }}>
             {LEGO_EXAMPLES.map((ex, i) => {
               const rowBase = l1Start + 4 + i * 24;
               const rowIn = spring({
@@ -242,15 +256,15 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 16,
+                    gap: isPortrait ? 18 : 16,
                     opacity: rowIn,
                     transform: `translateX(${(1 - rowIn) * -18}px)`,
                   }}
                 >
                   <div
                     style={{
-                      width: 78,
-                      height: 54,
+                      width: isPortrait ? 94 : 78,
+                      height: isPortrait ? 60 : 54,
                       borderRadius: 12,
                       backgroundColor: 'rgba(148, 163, 184, 0.14)',
                       border: `1px solid ${COLORS.borderBright}`,
@@ -258,15 +272,15 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontFamily: FONTS.mono,
-                      fontSize: 28,
-                      fontWeight: 700,
+                      fontSize: isPortrait ? 36 : 28,
+                      fontWeight: 800,
                       color: COLORS.textPrimary,
                     }}
                   >
                     {ex.n}
                   </div>
-                  <span style={{ fontSize: 28, color: COLORS.textMuted }}>=</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: isPortrait ? 34 : 28, color: COLORS.textMuted }}>=</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: isPortrait ? 14 : 12 }}>
                     {ex.factors.map((f, fi) => {
                       const blockSnap = spring({
                         frame: frame - (rowBase + 6 + fi * 7),
@@ -278,7 +292,7 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                           {fi > 0 && (
                             <span
                               style={{
-                                fontSize: 24,
+                                fontSize: isPortrait ? 30 : 24,
                                 color: COLORS.textMuted,
                                 opacity: blockSnap,
                               }}
@@ -288,8 +302,8 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                           )}
                           <div
                             style={{
-                              width: 58,
-                              height: 54,
+                              width: isPortrait ? 72 : 58,
+                              height: isPortrait ? 60 : 54,
                               borderRadius: 12,
                               background: `linear-gradient(135deg, ${COLORS.primeCyan}, #7DD3FC)`,
                               color: '#04121F',
@@ -297,7 +311,7 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontFamily: FONTS.mono,
-                              fontSize: 26,
+                              fontSize: isPortrait ? 34 : 26,
                               fontWeight: 800,
                               boxShadow: `0 0 14px ${COLORS.primeCyanGlow}`,
                               opacity: blockSnap,
@@ -322,7 +336,7 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
             borderRadius: 24,
             backgroundColor: COLORS.bgCard,
             border: '1px solid rgba(251, 191, 36, 0.35)',
-            padding: '28px 36px',
+            padding: isPortrait ? '24px 28px' : '28px 36px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -332,10 +346,10 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: COLORS.criticalGold }}>
+            <div style={{ fontSize: isPortrait ? 36 : 28, fontWeight: 800, color: COLORS.criticalGold }}>
               但它们的间距，像随机撒豆子
             </div>
-            <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 6 }}>
+            <div style={{ fontSize: isPortrait ? 26 : 20, color: COLORS.textSecondary, marginTop: 6 }}>
               相邻两个素数隔多远，忽小忽大、完全猜不透
             </div>
           </div>
@@ -345,7 +359,7 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
               display: 'flex',
               alignItems: 'flex-end',
               justifyContent: 'space-between',
-              height: 210,
+              height: isPortrait ? 226 : 210,
               padding: '10px 4px 0',
               gap: 10,
             }}
@@ -371,8 +385,8 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                   <span
                     style={{
                       fontFamily: FONTS.mono,
-                      fontSize: 18,
-                      fontWeight: 700,
+                      fontSize: isPortrait ? 26 : 18,
+                      fontWeight: 800,
                       color: COLORS.criticalGold,
                       opacity: barGrow,
                     }}
@@ -391,7 +405,8 @@ export const Scene2Zeta: React.FC<SceneProps> = ({
                   <span
                     style={{
                       fontFamily: FONTS.mono,
-                      fontSize: 13,
+                      fontSize: isPortrait ? 20 : 13,
+                      fontWeight: isPortrait ? 700 : 500,
                       color: COLORS.textSecondary,
                       whiteSpace: 'nowrap',
                     }}

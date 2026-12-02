@@ -32,7 +32,9 @@ export const Scene1Intro: React.FC<SceneProps> = ({
   totalDurationFrames = 6500,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
+  const centerX = width / 2;
 
   const lines = useMemo(() => getSceneLineTimings('intro'), []);
   const stampFrame = lines[0]
@@ -41,9 +43,16 @@ export const Scene1Intro: React.FC<SceneProps> = ({
   const subFrame = lines[1]?.startFrame ?? 150;
   const questionFrame = lines[2]?.startFrame ?? Math.round(durationInFrames * 0.62);
 
-  const lineHeight = interpolate(frame, [0, 45], [0, 1080], {
+  const lineHeight = interpolate(frame, [0, 45], [0, height], {
     extrapolateRight: 'clamp',
   });
+
+  const heroZeros = isPortrait
+    ? [
+        { y: 210, t: '14.135' },
+        { y: 1470, t: '21.022' },
+      ]
+    : HERO_ZEROS;
 
   const badgeSpring = spring({ frame: frame - 8, fps, config: SPRING_SMOOTH });
   const titleSpring = spring({ frame: frame - 18, fps, config: SPRING_SMOOTH });
@@ -69,8 +78,8 @@ export const Scene1Intro: React.FC<SceneProps> = ({
     <MathStage globalProgress={(globalStartFrame + frame) / totalDurationFrames}>
       {/* Background luminous golden line */}
       <svg
-        width="1920"
-        height="1080"
+        width={width}
+        height={height}
         style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
       >
         <defs>
@@ -83,21 +92,21 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           </linearGradient>
         </defs>
         <rect
-          x={960 - 150}
+          x={centerX - (isPortrait ? 190 : 150)}
           y={0}
-          width={300}
-          height={1080}
+          width={isPortrait ? 380 : 300}
+          height={height}
           fill="rgba(167, 139, 250, 0.05)"
         />
         <line
-          x1={960}
-          y1={1080 - lineHeight}
-          x2={960}
-          y2={1080}
+          x1={centerX}
+          y1={height - lineHeight}
+          x2={centerX}
+          y2={height}
           stroke="url(#goldBeam)"
-          strokeWidth={3}
+          strokeWidth={isPortrait ? 4 : 3}
         />
-        {HERO_ZEROS.map((z, idx) => {
+        {heroZeros.map((z, idx) => {
           const appear = spring({
             frame: frame - (16 + idx * 10),
             fps,
@@ -105,17 +114,17 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           });
           const pulse = 1 + 0.22 * Math.sin((frame + idx * 14) * 0.08);
           return (
-            <g key={z.t} opacity={appear * 0.4}>
+            <g key={z.t} opacity={appear * 0.45}>
               <circle
-                cx={960}
+                cx={centerX}
                 cy={z.y}
-                r={18 * pulse}
+                r={(isPortrait ? 24 : 18) * pulse}
                 fill="none"
                 stroke={COLORS.criticalGold}
-                strokeWidth={1.5}
+                strokeWidth={1.8}
                 opacity={0.5}
               />
-              <circle cx={960} cy={z.y} r={5} fill={COLORS.criticalGold} />
+              <circle cx={centerX} cy={z.y} r={isPortrait ? 7 : 5} fill={COLORS.criticalGold} />
             </g>
           );
         })}
@@ -126,7 +135,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          paddingBottom: 170,
+          padding: isPortrait ? '0 48px 260px' : '0 0 170px',
         }}
       >
         <div
@@ -136,11 +145,11 @@ export const Scene1Intro: React.FC<SceneProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            padding: '10px 28px',
+            padding: isPortrait ? '13px 30px' : '10px 28px',
             borderRadius: 999,
             backgroundColor: 'rgba(251, 191, 36, 0.14)',
             border: '1px solid rgba(251, 191, 36, 0.45)',
-            marginBottom: 28,
+            marginBottom: isPortrait ? 42 : 28,
           }}
         >
           <span
@@ -150,14 +159,15 @@ export const Scene1Intro: React.FC<SceneProps> = ({
               borderRadius: '50%',
               backgroundColor: COLORS.criticalGold,
               boxShadow: `0 0 12px ${COLORS.criticalGold}`,
+              flexShrink: 0,
             }}
           />
           <span
             style={{
-              fontSize: 24,
-              fontWeight: 600,
+              fontSize: isPortrait ? 33 : 24,
+              fontWeight: 700,
               color: COLORS.criticalGold,
-              letterSpacing: 2,
+              letterSpacing: isPortrait ? 1 : 2,
             }}
           >
             1859 — 2026.11 · 悬赏 100 万美元的世纪难题
@@ -168,18 +178,20 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           style={{
             position: 'relative',
             display: 'flex',
+            flexDirection: isPortrait ? 'column' : 'row',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: isPortrait ? 32 : 0,
           }}
         >
           <div
             style={{
               opacity: titleSpring,
               transform: `scale(${0.92 + 0.08 * titleSpring}) translateY(${(1 - titleSpring) * 26}px)`,
-              fontSize: 136,
+              fontSize: isPortrait ? 168 : 136,
               fontWeight: 800,
-              letterSpacing: 18,
-              paddingLeft: 18,
+              letterSpacing: isPortrait ? 14 : 18,
+              paddingLeft: isPortrait ? 14 : 18,
               background:
                 'linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 55%, #FDE68A 100%)',
               WebkitBackgroundClip: 'text',
@@ -194,28 +206,30 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           {/* Dramatic "PROVED 2026.11" stamp */}
           <div
             style={{
-              position: 'absolute',
-              right: -305,
-              top: -28,
+              position: isPortrait ? 'relative' : 'absolute',
+              right: isPortrait ? undefined : -305,
+              top: isPortrait ? undefined : -28,
               opacity: provedStamp,
-              transform: `rotate(-7deg) scale(${1.35 - 0.35 * provedStamp})`,
-              padding: '12px 24px',
-              borderRadius: 16,
+              transform: isPortrait
+                ? `rotate(-3deg) scale(${1.22 - 0.22 * provedStamp})`
+                : `rotate(-7deg) scale(${1.35 - 0.35 * provedStamp})`,
+              padding: isPortrait ? '18px 44px' : '12px 24px',
+              borderRadius: 20,
               backgroundColor: 'rgba(16, 185, 129, 0.18)',
               border: `2.5px solid ${COLORS.harmonicGreen}`,
               boxShadow: `0 0 36px ${COLORS.harmonicGreenGlow}, inset 0 0 18px rgba(52, 211, 153, 0.2)`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 2,
+              gap: 6,
             }}
           >
             <span
               style={{
-                fontSize: 28,
+                fontSize: isPortrait ? 48 : 28,
                 fontWeight: 800,
                 color: COLORS.harmonicGreen,
-                letterSpacing: 3,
+                letterSpacing: 4,
               }}
             >
               ✓ 已被证明
@@ -223,7 +237,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
             <span
               style={{
                 fontFamily: FONTS.mono,
-                fontSize: 15,
+                fontSize: isPortrait ? 25 : 15,
                 fontWeight: 700,
                 color: '#A7F3D0',
                 letterSpacing: 2,
@@ -238,19 +252,21 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           style={{
             opacity: subSpring,
             transform: `translateY(${(1 - subSpring) * 18}px)`,
-            fontSize: 32,
+            fontSize: isPortrait ? 38 : 32,
             color: COLORS.textSecondary,
-            letterSpacing: 2,
-            marginTop: 20,
+            letterSpacing: isPortrait ? 1 : 2,
+            marginTop: isPortrait ? 48 : 20,
             display: 'flex',
+            flexDirection: isPortrait ? 'column' : 'row',
             alignItems: 'center',
-            gap: 16,
+            gap: isPortrait ? 14 : 16,
+            textAlign: 'center',
           }}
         >
-          <span style={{ color: COLORS.harmonicGreen, fontWeight: 700 }}>
+          <span style={{ color: COLORS.harmonicGreen, fontWeight: 800, fontSize: isPortrait ? 46 : 32 }}>
             Levent Alpöge × Claude
           </span>
-          <span style={{ color: COLORS.textMuted }}>|</span>
+          {!isPortrait && <span style={{ color: COLORS.textMuted }}>|</span>}
           <span>跨越 167 年 · 形式化机器内核严密验证通过</span>
         </div>
 
@@ -259,22 +275,26 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           style={{
             opacity: questionSpring,
             transform: `translateY(${(1 - questionSpring) * 24}px)`,
-            marginTop: 48,
-            padding: '24px 52px',
-            borderRadius: 22,
-            backgroundColor: 'rgba(10, 17, 36, 0.88)',
-            border: '1px solid rgba(56, 189, 248, 0.42)',
+            marginTop: isPortrait ? 60 : 48,
+            padding: isPortrait ? '32px 46px' : '24px 52px',
+            borderRadius: 24,
+            backgroundColor: 'rgba(10, 17, 36, 0.90)',
+            border: '1.5px solid rgba(56, 189, 248, 0.45)',
             boxShadow:
               '0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.08)',
-            fontSize: 38,
-            fontWeight: 700,
+            fontSize: isPortrait ? 48 : 38,
+            fontWeight: 800,
             color: COLORS.textPrimary,
             display: 'flex',
+            flexDirection: isPortrait ? 'column' : 'row',
             alignItems: 'center',
-            gap: 14,
+            gap: isPortrait ? 12 : 14,
+            textAlign: 'center',
           }}
         >
-          <span style={{ color: COLORS.primeCyan }}>先看懂核心问题：</span>
+          <span style={{ color: COLORS.primeCyan, fontSize: isPortrait ? 34 : 38 }}>
+            先看懂核心问题：
+          </span>
           <span>黎曼猜想，到底在问什么？</span>
         </div>
       </AbsoluteFill>
@@ -283,7 +303,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          bottom: 136,
+          bottom: isPortrait ? 268 : 136,
           left: 0,
           right: 0,
           display: 'flex',
@@ -298,7 +318,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
         <div
           style={{
             display: 'flex',
-            gap: 18,
+            gap: isPortrait ? 20 : 18,
             transform: `translateX(${80 + ribbonShift}px)`,
             opacity: interpolate(frame, [20, 50], [0, 1], {
               extrapolateRight: 'clamp',
@@ -309,13 +329,13 @@ export const Scene1Intro: React.FC<SceneProps> = ({
             <div
               key={p}
               style={{
-                padding: '10px 22px',
-                borderRadius: 12,
+                padding: isPortrait ? '14px 28px' : '10px 22px',
+                borderRadius: 14,
                 backgroundColor: 'rgba(56, 189, 248, 0.12)',
                 border: '1px solid rgba(56, 189, 248, 0.34)',
                 fontFamily: FONTS.mono,
-                fontSize: 24,
-                fontWeight: 700,
+                fontSize: isPortrait ? 38 : 24,
+                fontWeight: 800,
                 color: COLORS.primeCyan,
                 flexShrink: 0,
               }}
