@@ -62,7 +62,14 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
   totalDurationFrames = 4368,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
+  const chartW = isPortrait ? 920 : CHART_W;
+  const chartH = isPortrait ? 490 : CHART_H;
+  const mapXLocal = (x: number) =>
+    PAD_L + ((x - X_MIN) / (X_MAX - X_MIN)) * (chartW - PAD_L - PAD_R);
+  const mapYLocal = (y: number) =>
+    chartH - PAD_B - (y / Y_MAX) * (chartH - PAD_T - PAD_B);
 
   // Exact timings for the 5 narration lines in Scene 5 (music):
   // 0: Blue prime staircase
@@ -181,17 +188,17 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
 
   // Precompute exact staircase path and smooth baseline path
   const { staircasePath, baselinePath, exactYs, baseYs } = useMemo(() => {
-    let sPath = `M ${mapX(X_MIN).toFixed(1)} ${mapY(0).toFixed(1)}`;
+    let sPath = `M ${mapXLocal(X_MIN).toFixed(1)} ${mapYLocal(0).toFixed(1)}`;
     let prevY = 0;
     for (let x = X_MIN; x <= X_MAX; x++) {
       const y = primePi(x);
       if (y !== prevY) {
-        sPath += ` L ${mapX(x).toFixed(1)} ${mapY(prevY).toFixed(1)}`;
-        sPath += ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+        sPath += ` L ${mapXLocal(x).toFixed(1)} ${mapYLocal(prevY).toFixed(1)}`;
+        sPath += ` L ${mapXLocal(x).toFixed(1)} ${mapYLocal(y).toFixed(1)}`;
         prevY = y;
       }
     }
-    sPath += ` L ${mapX(X_MAX).toFixed(1)} ${mapY(prevY).toFixed(1)}`;
+    sPath += ` L ${mapXLocal(X_MAX).toFixed(1)} ${mapYLocal(prevY).toFixed(1)}`;
 
     let bPath = '';
     const eYs: number[] = [];
@@ -201,10 +208,10 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       const by = riemannSmoothBase(x);
       eYs.push(primePi(x));
       bYs.push(by);
-      bPath += `${i === 0 ? 'M' : 'L'} ${mapX(x).toFixed(1)} ${mapY(by).toFixed(1)} `;
+      bPath += `${i === 0 ? 'M' : 'L'} ${mapXLocal(x).toFixed(1)} ${mapYLocal(by).toFixed(1)} `;
     }
     return { staircasePath: sPath, baselinePath: bPath, exactYs: eYs, baseYs: bYs };
-  }, []);
+  }, [chartW, chartH]);
 
   // Compute live harmonic curve AND shaded error area
   const { harmonicPath, errorAreaPath } = useMemo(() => {
@@ -216,9 +223,9 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       const x = X_MIN + (i / X_SAMPLES) * (X_MAX - X_MIN);
       const yCurve = isStacking ? riemannApproxPi(x, numZeros) : baseYs[i];
       const clampedY = Math.max(0, Math.min(Y_MAX, yCurve));
-      const px = mapX(x).toFixed(1);
-      const pyCurve = mapY(clampedY).toFixed(1);
-      const pyExact = mapY(exactYs[i]).toFixed(1);
+      const px = mapXLocal(x).toFixed(1);
+      const pyCurve = mapYLocal(clampedY).toFixed(1);
+      const pyExact = mapYLocal(exactYs[i]).toFixed(1);
 
       if (isStacking) {
         d += `${i === 0 ? 'M' : 'L'} ${px} ${pyCurve} `;
@@ -239,7 +246,7 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       ' Z';
 
     return { harmonicPath: d, errorAreaPath: area };
-  }, [isStacking, numZeros, baseYs, exactYs]);
+  }, [isStacking, numZeros, baseYs, exactYs, chartW, chartH]);
 
   // Counterfactual runaway giant wave preview on the main chart when demoSigma drifts right (> 0.55)
   const runawayStrength = isAmpDemo
@@ -257,10 +264,10 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       // Exaggerate visual delta slightly around base so viewers see the wild oscillation of an off-line zero
       const w = customZeroWave(x, demoSigma, 21.022) * 1.65;
       const y = Math.max(0.2, Math.min(Y_MAX - 0.2, baseYs[i] + w));
-      d += `${i === 0 ? 'M' : 'L'} ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)} `;
+      d += `${i === 0 ? 'M' : 'L'} ${mapXLocal(x).toFixed(1)} ${mapYLocal(y).toFixed(1)} `;
     }
     return d;
-  }, [runawayStrength, demoSigma, baseYs]);
+  }, [runawayStrength, demoSigma, baseYs, chartW, chartH]);
 
   // Compute live single-zero wave path for the center oscilloscope:
   // - During Amplitude Demo (isAmpDemo): use FIXED reference scale so sigma: 0.50 -> 0.85 visibly explodes in height!
@@ -305,17 +312,19 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 98,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 98,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: isPortrait ? 'flex-start' : 'center',
+          gap: isPortrait ? 12 : 0,
           opacity: headerIn,
           transform: `translateY(${(1 - headerIn) * 16}px)`,
         }}
       >
-        <div style={{ fontSize: 38, fontWeight: 700 }}>
+        <div style={{ fontSize: isPortrait ? 44 : 38, fontWeight: 800, lineHeight: 1.25 }}>
           零点反演成波浪：
           <span style={{ color: COLORS.zetaViolet }}>纵坐标定频率</span> ·{' '}
           <span style={{ color: COLORS.criticalGold }}>横坐标定振幅</span>
@@ -326,7 +335,7 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            padding: '9px 22px',
+            padding: isPortrait ? '10px 24px' : '9px 22px',
             borderRadius: 14,
             backgroundColor: isStacking
               ? 'rgba(52, 211, 153, 0.16)'
@@ -341,8 +350,8 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                   : COLORS.borderSubtle
             }`,
             fontFamily: FONTS.mono,
-            fontSize: 20,
-            fontWeight: 700,
+            fontSize: isPortrait ? 28 : 20,
+            fontWeight: 800,
             color: isStacking
               ? COLORS.harmonicGreen
               : isRunaway
@@ -357,7 +366,7 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
               <span>{isStacking ? '已叠加零点波浪：' : '尚未叠加波浪：'}</span>
               <span
                 style={{
-                  fontSize: 26,
+                  fontSize: isPortrait ? 34 : 26,
                   color: isStacking ? COLORS.criticalGold : COLORS.textMuted,
                   minWidth: 36,
                   textAlign: 'right',
@@ -375,25 +384,34 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 168,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 326 : 168,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           borderRadius: 24,
           backgroundColor: COLORS.bgPanel,
           border: `1px solid ${isRunaway ? 'rgba(251, 113, 133, 0.45)' : COLORS.borderSubtle}`,
-          padding: '18px 34px 12px',
+          padding: isPortrait ? '18px 22px 12px' : '18px 34px 12px',
         }}
       >
         {/* Crystal-Clear Legend */}
         <div
           style={{
             display: 'flex',
+            flexDirection: isPortrait ? 'column' : 'row',
             justifyContent: 'space-between',
-            alignItems: 'center',
+            alignItems: isPortrait ? 'flex-start' : 'center',
+            gap: isPortrait ? 6 : 0,
             marginBottom: 8,
           }}
         >
-          <div style={{ display: 'flex', gap: 34, fontSize: 20 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: isPortrait ? 'wrap' : 'nowrap',
+              gap: isPortrait ? '6px 20px' : 34,
+              fontSize: isPortrait ? 25 : 20,
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span
                 style={{
@@ -456,22 +474,26 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
           </span>
         </div>
 
-        <svg width={CHART_W} height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`}>
+        <svg
+          width={isPortrait ? '100%' : chartW}
+          height={chartH}
+          viewBox={`0 0 ${chartW} ${chartH}`}
+        >
           <defs>
             <clipPath id="stairClipSimple">
               <rect
                 x={0}
                 y={0}
-                width={PAD_L + stairReveal * (CHART_W - PAD_L)}
-                height={CHART_H}
+                width={PAD_L + stairReveal * (chartW - PAD_L)}
+                height={chartH}
               />
             </clipPath>
             <clipPath id="baseClipSimple">
               <rect
                 x={0}
                 y={0}
-                width={PAD_L + baselineReveal * (CHART_W - PAD_L)}
-                height={CHART_H}
+                width={PAD_L + baselineReveal * (chartW - PAD_L)}
+                height={chartH}
               />
             </clipPath>
           </defs>
@@ -481,18 +503,19 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
             <g key={yVal}>
               <line
                 x1={PAD_L}
-                y1={mapY(yVal)}
-                x2={CHART_W - PAD_R}
-                y2={mapY(yVal)}
+                y1={mapYLocal(yVal)}
+                x2={chartW - PAD_R}
+                y2={mapYLocal(yVal)}
                 stroke={yVal === 0 ? COLORS.gridAxis : COLORS.gridLine}
                 strokeWidth={yVal === 0 ? 2 : 1}
               />
               <text
-                x={PAD_L - 16}
-                y={mapY(yVal) + 6}
+                x={PAD_L - 12}
+                y={mapYLocal(yVal) + 8}
                 fill={COLORS.textMuted}
-                fontSize={16}
+                fontSize={isPortrait ? 22 : 16}
                 fontFamily={FONTS.mono}
+                fontWeight={isPortrait ? 700 : 500}
                 textAnchor="end"
               >
                 {yVal} 个
@@ -504,18 +527,19 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
           {[2, 10, 20, 30, 40, 50].map((xVal) => (
             <g key={xVal}>
               <line
-                x1={mapX(xVal)}
-                y1={CHART_H - PAD_B}
-                x2={mapX(xVal)}
-                y2={CHART_H - PAD_B + 8}
+                x1={mapXLocal(xVal)}
+                y1={chartH - PAD_B}
+                x2={mapXLocal(xVal)}
+                y2={chartH - PAD_B + 8}
                 stroke={COLORS.gridAxis}
               />
               <text
-                x={mapX(xVal)}
-                y={CHART_H - PAD_B + 28}
+                x={mapXLocal(xVal)}
+                y={chartH - PAD_B + 32}
                 fill={COLORS.textMuted}
-                fontSize={16}
+                fontSize={isPortrait ? 22 : 16}
                 fontFamily={FONTS.mono}
+                fontWeight={isPortrait ? 700 : 500}
                 textAnchor="middle"
               >
                 {xVal}
@@ -527,10 +551,10 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
           {PRIMES_UP_TO_50.map((p) => (
             <line
               key={p}
-              x1={mapX(p)}
-              y1={mapY(primePi(p))}
-              x2={mapX(p)}
-              y2={CHART_H - PAD_B}
+              x1={mapXLocal(p)}
+              y1={mapYLocal(primePi(p))}
+              x2={mapXLocal(p)}
+              y2={chartH - PAD_B}
               stroke="rgba(56, 189, 248, 0.13)"
               strokeDasharray="3 4"
               clipPath="url(#stairClipSimple)"
@@ -571,8 +595,8 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                 style={{ filter: 'drop-shadow(0 0 10px rgba(251, 113, 133, 0.55))' }}
               />
               <rect
-                x={mapX(30.5)}
-                y={mapY(6.2)}
+                x={isPortrait ? mapXLocal(22) : mapXLocal(30.5)}
+                y={mapYLocal(6.2)}
                 width={388}
                 height={52}
                 rx={12}
@@ -581,8 +605,8 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                 strokeWidth={1.8}
               />
               <text
-                x={mapX(30.5) + 194}
-                y={mapY(6.2) + 32}
+                x={(isPortrait ? mapXLocal(22) : mapXLocal(30.5)) + 194}
+                y={mapYLocal(6.2) + 32}
                 fill={COLORS.poleCoral}
                 fontSize={18}
                 fontWeight={800}
@@ -607,17 +631,17 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
           {gapCalloutIn > 0.02 && gapCalloutOut > 0.02 && (
             <g opacity={gapCalloutIn * gapCalloutOut}>
               <line
-                x1={mapX(27.5)}
-                y1={mapY(9.2)}
-                x2={mapX(32)}
-                y2={mapY(6.1)}
+                x1={mapXLocal(27.5)}
+                y1={mapYLocal(9.2)}
+                x2={mapXLocal(32)}
+                y2={mapYLocal(6.1)}
                 stroke={COLORS.poleCoral}
                 strokeWidth={2}
                 strokeDasharray="4 4"
               />
               <rect
-                x={mapX(31.2)}
-                y={mapY(6.3)}
+                x={isPortrait ? mapXLocal(25.5) : mapXLocal(31.2)}
+                y={mapYLocal(6.3)}
                 width={318}
                 height={52}
                 rx={12}
@@ -626,8 +650,8 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                 strokeWidth={1.6}
               />
               <text
-                x={mapX(31.2) + 159}
-                y={mapY(6.3) + 32}
+                x={(isPortrait ? mapXLocal(25.5) : mapXLocal(31.2)) + 159}
+                y={mapYLocal(6.3) + 32}
                 fill={COLORS.poleCoral}
                 fontSize={18}
                 fontWeight={700}
@@ -652,15 +676,15 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
         </svg>
       </div>
 
-      {/* Bottom 3-Column Visual Bridge: [Mini 2D Map] --反演--> [Single Wave Oscilloscope] | [50 Zero Strings] */}
+      {/* Bottom Visual Bridge: [Mini 2D Map] --反演--> [Single Wave Oscilloscope] | [50 Zero Strings] */}
       <div
         style={{
           position: 'absolute',
-          top: 684,
-          left: 64,
-          right: 64,
-          height: 186,
-          padding: '14px 24px',
+          top: isPortrait ? 994 : 684,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          height: isPortrait ? 658 : 186,
+          padding: isPortrait ? '20px 24px' : '14px 24px',
           borderRadius: 22,
           backgroundColor: COLORS.bgCard,
           border: `1.5px solid ${
@@ -673,20 +697,30 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                   : COLORS.borderSubtle
           }`,
           display: 'flex',
-          alignItems: 'center',
-          gap: 18,
+          flexDirection: isPortrait ? 'column' : 'row',
+          justifyContent: isPortrait ? 'space-between' : undefined,
+          alignItems: isPortrait ? 'stretch' : 'center',
+          gap: isPortrait ? 16 : 18,
           opacity: 0.25 + workshopIn * 0.75,
           transform: `translateY(${(1 - workshopIn) * 14}px)`,
         }}
       >
+        {/* Top Row in portrait (Cols 1 & 2 side-by-side) or Col 1 in landscape */}
+        <div
+          style={
+            isPortrait
+              ? { display: 'flex', alignItems: 'center', gap: 16 }
+              : { display: 'contents' }
+          }
+        >
         {/* COLUMN 1: Live Mini 2D Map showing X-coord (amplitude) & Y-coord (frequency) */}
         <div
           style={{
-            width: 244,
+            width: isPortrait ? 310 : 244,
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
-            gap: 4,
+            gap: 6,
           }}
         >
           <div
@@ -696,13 +730,13 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
               alignItems: 'center',
             }}
           >
-            <span style={{ fontSize: 16, fontWeight: 700, color: COLORS.textPrimary }}>
+            <span style={{ fontSize: isPortrait ? 24 : 16, fontWeight: 800, color: COLORS.textPrimary }}>
               地图上的零点
             </span>
             <span
               style={{
                 fontFamily: FONTS.mono,
-                fontSize: 13,
+                fontSize: isPortrait ? 19 : 13,
                 fontWeight: 700,
                 color: isRunaway ? COLORS.poleCoral : COLORS.criticalGold,
               }}
@@ -850,14 +884,14 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
 
           <div
             style={{
-              fontSize: 12,
+              fontSize: isPortrait ? 20 : 12,
               textAlign: 'center',
               color: isRunaway
                 ? COLORS.poleCoral
                 : isLocked05
                   ? COLORS.criticalGold
                   : COLORS.textSecondary,
-              fontWeight: isRunaway || isLocked05 ? 700 : 500,
+              fontWeight: isRunaway || isLocked05 ? 700 : 600,
             }}
           >
             {isRunaway
@@ -910,11 +944,13 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
         {/* COLUMN 2: Live Single-Zero Wave Oscilloscope */}
         <div
           style={{
-            width: 556,
-            flexShrink: 0,
+            width: isPortrait ? undefined : 556,
+            flex: isPortrait ? 1 : undefined,
+            flexShrink: isPortrait ? 1 : 0,
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
-            gap: 5,
+            gap: 6,
           }}
         >
           <div
@@ -926,8 +962,8 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
           >
             <span
               style={{
-                fontSize: 18,
-                fontWeight: 700,
+                fontSize: isPortrait ? 25 : 18,
+                fontWeight: 800,
                 color: isRunaway ? COLORS.poleCoral : COLORS.criticalGold,
               }}
             >
@@ -942,13 +978,13 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
             <span
               style={{
                 fontFamily: FONTS.mono,
-                fontSize: 14,
+                fontSize: isPortrait ? 19 : 14,
                 color: isFreqDemo
                   ? COLORS.zetaViolet
                   : isRunaway
                     ? COLORS.poleCoral
                     : COLORS.textSecondary,
-                fontWeight: isFreqDemo || isRunaway ? 700 : 500,
+                fontWeight: isFreqDemo || isRunaway ? 700 : 600,
               }}
             >
               {isAmpDemo
@@ -965,7 +1001,11 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
               padding: '4px 6px',
             }}
           >
-            <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`}>
+            <svg
+              width={isPortrait ? '100%' : MINI_W}
+              height={isPortrait ? 128 : MINI_H}
+              viewBox={`0 0 ${MINI_W} ${MINI_H}`}
+            >
               <line
                 x1={84}
                 y1={MINI_H / 2}
@@ -975,19 +1015,19 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                 strokeDasharray="4 4"
               />
               <text
-                x={10}
-                y={22}
+                x={8}
+                y={24}
                 fill={COLORS.harmonicGreen}
-                fontSize={12}
+                fontSize={isPortrait ? 16 : 12}
                 fontWeight={700}
               >
                 + 往上补齐
               </text>
               <text
-                x={10}
-                y={MINI_H - 12}
+                x={8}
+                y={MINI_H - 10}
                 fill={COLORS.poleCoral}
-                fontSize={12}
+                fontSize={isPortrait ? 16 : 12}
                 fontWeight={700}
               >
                 − 往下压平
@@ -1007,25 +1047,26 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
             </svg>
           </div>
 
-          <div style={{ fontSize: 13.5, color: COLORS.textSecondary }}>
+          <div style={{ fontSize: isPortrait ? 20 : 13.5, color: COLORS.textSecondary }}>
             叠加原理：<span style={{ color: COLORS.zetaViolet, fontWeight: 700 }}>紫色趋势线</span> +{' '}
             <span style={{ color: COLORS.criticalGold, fontWeight: 700 }}>波浪₁ + 波浪₂ + …</span>{' '}
             = <span style={{ color: COLORS.harmonicGreen, fontWeight: 700 }}>逼近蓝色阶梯</span>
           </div>
         </div>
+        </div>
 
-        {/* Vertical divider */}
+        {/* Divider */}
         <div
           style={{
-            width: 1,
-            height: 138,
+            width: isPortrait ? '100%' : 1,
+            height: isPortrait ? 1 : 138,
             backgroundColor: COLORS.borderSubtle,
             flexShrink: 0,
           }}
         />
 
         {/* COLUMN 3: 50 Zero-Strings Harmonic Spectrum */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: isPortrait ? 16 : 10 }}>
           <div
             style={{
               display: 'flex',
@@ -1033,20 +1074,20 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
               alignItems: 'center',
             }}
           >
-            <span style={{ fontSize: 19, fontWeight: 700, color: COLORS.textPrimary }}>
+            <span style={{ fontSize: isPortrait ? 30 : 19, fontWeight: 800, color: COLORS.textPrimary }}>
               50 根「零点琴弦」逐层合唱
             </span>
-            <span style={{ fontSize: 14, color: COLORS.textSecondary }}>
+            <span style={{ fontSize: isPortrait ? 22 : 14, color: COLORS.textSecondary }}>
               频率从低到高，雕刻每级台阶
             </span>
           </div>
 
           <div
             style={{
-              height: 92,
+              height: isPortrait ? 180 : 92,
               display: 'flex',
               alignItems: 'flex-end',
-              gap: 5,
+              gap: isPortrait ? 7 : 5,
             }}
           >
             {RIEMANN_ZEROS_T.map((tVal, idx) => {
@@ -1058,9 +1099,9 @@ export const Scene4PrimeMusic: React.FC<SceneProps> = ({
                   : Math.max(0, Math.min(1, numZeros - idx))
                 : 0;
               const barH =
-                22 +
+                (isPortrait ? 40 : 22) +
                 (1 - idx / (TOTAL_ZEROS + 8)) *
-                  64 *
+                  (isPortrait ? 124 : 64) *
                   (0.76 + 0.24 * Math.sin(frame * 0.14 + idx * 0.8));
 
               return (

@@ -19,10 +19,10 @@ interface SceneProps {
 }
 
 const TIMELINE = [
-  { date: '2026.10.06', label: '启动 Lean 形式化攻坚', activeFromAct: 0 },
-  { date: '2026.11.20', label: 'Alpöge × Claude 发布 1700 万行证明', activeFromAct: 0 },
-  { date: '2026.11.21', label: 'Lean FRO & Mathlib 联合认证通过', activeFromAct: 2 },
-  { date: '2026.11.25', label: '团队重构精简至 7.6 万行代码', activeFromAct: 1 },
+  { date: '2026.10.06', shortDate: '10.06', label: '启动 Lean 形式化攻坚', shortLabel: '启动 Lean 形式化攻坚', activeFromAct: 0 },
+  { date: '2026.11.20', shortDate: '11.20', label: 'Alpöge × Claude 发布 1700 万行证明', shortLabel: '发布 1700 万行完整证明', activeFromAct: 0 },
+  { date: '2026.11.21', shortDate: '11.21', label: 'Lean FRO & Mathlib 联合认证通过', shortLabel: 'Lean 社区官方联合认证', activeFromAct: 2 },
+  { date: '2026.11.25', shortDate: '11.25', label: '团队重构精简至 7.6 万行代码', shortLabel: '精简至 7.6 万行代码', activeFromAct: 1 },
 ];
 
 interface BrowserWindowProps {
@@ -36,6 +36,7 @@ interface BrowserWindowProps {
   highlightColor?: string;
   opacity: number;
   translateY?: number;
+  isPortrait?: boolean;
 }
 
 const BrowserWindow: React.FC<BrowserWindowProps> = ({
@@ -49,6 +50,7 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
   highlightColor = COLORS.harmonicGreen,
   opacity,
   translateY = 0,
+  isPortrait = false,
 }) => {
   return (
     <div
@@ -67,7 +69,7 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
       {/* Browser chrome top bar */}
       <div
         style={{
-          height: 44,
+          height: isPortrait ? 56 : 44,
           padding: '0 18px',
           backgroundColor: 'rgba(15, 23, 46, 0.96)',
           borderBottom: `1px solid ${COLORS.borderSubtle}`,
@@ -80,17 +82,17 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 7, flexShrink: 0 }}>
-            <span style={{ width: 11, height: 11, borderRadius: '50%', backgroundColor: '#FB7185' }} />
-            <span style={{ width: 11, height: 11, borderRadius: '50%', backgroundColor: '#FBBF24' }} />
-            <span style={{ width: 11, height: 11, borderRadius: '50%', backgroundColor: '#34D399' }} />
+            <span style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#FB7185' }} />
+            <span style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#FBBF24' }} />
+            <span style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#34D399' }} />
           </div>
           <div
             style={{
               fontFamily: FONTS.mono,
-              fontSize: 15,
+              fontSize: isPortrait ? 21 : 15,
               color: COLORS.textSecondary,
               backgroundColor: 'rgba(5, 8, 20, 0.72)',
-              padding: '4px 14px',
+              padding: isPortrait ? '5px 14px' : '4px 14px',
               borderRadius: 8,
               border: `1px solid ${COLORS.borderSubtle}`,
               whiteSpace: 'nowrap',
@@ -103,11 +105,11 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
         </div>
         <div
           style={{
-            fontSize: 15,
-            fontWeight: 700,
+            fontSize: isPortrait ? 22 : 15,
+            fontWeight: 800,
             color: badgeColor,
             backgroundColor: 'rgba(5, 8, 20, 0.72)',
-            padding: '4px 12px',
+            padding: isPortrait ? '5px 14px' : '4px 12px',
             borderRadius: 999,
             border: `1px solid ${badgeColor}66`,
             flexShrink: 0,
@@ -142,22 +144,22 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
             style={{
               position: 'absolute',
               bottom: 14,
-              left: 16,
-              right: 16,
-              padding: '10px 18px',
-              borderRadius: 12,
-              backgroundColor: 'rgba(5, 8, 20, 0.92)',
-              border: `1.5px solid ${highlightColor}`,
-              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.6)',
+              left: 14,
+              right: 14,
+              padding: isPortrait ? '14px 20px' : '10px 18px',
+              borderRadius: 14,
+              backgroundColor: 'rgba(5, 8, 20, 0.94)',
+              border: `2px solid ${highlightColor}`,
+              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.65)',
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
+              gap: 12,
             }}
           >
             <span
               style={{
-                width: 10,
-                height: 10,
+                width: 12,
+                height: 12,
                 borderRadius: '50%',
                 backgroundColor: highlightColor,
                 boxShadow: `0 0 10px ${highlightColor}`,
@@ -166,8 +168,8 @@ const BrowserWindow: React.FC<BrowserWindowProps> = ({
             />
             <span
               style={{
-                fontSize: 19,
-                fontWeight: 700,
+                fontSize: isPortrait ? 27 : 19,
+                fontWeight: 800,
                 color: COLORS.textPrimary,
                 lineHeight: 1.35,
               }}
@@ -187,7 +189,8 @@ export const Scene5Proved: React.FC<SceneProps> = ({
   totalDurationFrames = 6500,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
 
   // Exact timings of the 5 narration lines in 'proved':
   // 0: 2026.11.20 Alpöge + Claude announce proof of RH & GRH (alpo.ge/remark.pdf)
@@ -245,51 +248,53 @@ export const Scene5Proved: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 96,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 96,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: isPortrait ? 'flex-start' : 'center',
+          gap: isPortrait ? 10 : 0,
           opacity: headerIn,
           transform: `translateY(${(1 - headerIn) * 16}px)`,
         }}
       >
-        <div style={{ fontSize: 42, fontWeight: 800, letterSpacing: 1 }}>
+        <div style={{ fontSize: isPortrait ? 45 : 42, fontWeight: 800, letterSpacing: 0.5, lineHeight: 1.25 }}>
           167 年后迎来终极转折：
           <span style={{ color: COLORS.harmonicGreen }}>人机协作完成形式化证明</span>
         </div>
         <div
           style={{
-            padding: '8px 20px',
+            padding: isPortrait ? '9px 22px' : '8px 20px',
             borderRadius: 999,
             backgroundColor: 'rgba(52, 211, 153, 0.14)',
             border: `1px solid ${COLORS.harmonicGreen}80`,
             color: COLORS.harmonicGreen,
-            fontSize: 20,
-            fontWeight: 700,
+            fontSize: isPortrait ? 25 : 20,
+            fontWeight: 800,
           }}
         >
           ✓ Lean 4 多内核零错误认证
         </div>
       </div>
 
-      {/* Horizontal 4-node Milestone Timeline */}
+      {/* Horizontal / 2x2 Milestone Timeline */}
       <div
         style={{
           position: 'absolute',
-          top: 168,
-          left: 64,
-          right: 64,
-          height: 74,
+          top: isPortrait ? 298 : 168,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
+          height: isPortrait ? 138 : 74,
           borderRadius: 18,
           backgroundColor: COLORS.bgPanel,
           border: `1px solid ${COLORS.borderSubtle}`,
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateColumns: isPortrait ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
           alignItems: 'center',
-          padding: '0 24px',
-          gap: 16,
+          padding: isPortrait ? '10px 14px' : '0 24px',
+          gap: isPortrait ? 10 : 16,
         }}
       >
         {TIMELINE.map((item, idx) => {
@@ -308,7 +313,9 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 12,
+                gap: 10,
+                minWidth: 0,
+                overflow: 'hidden',
                 opacity: isReached ? 1 : 0.42,
                 padding: '8px 14px',
                 borderRadius: 12,
@@ -323,25 +330,25 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               <span
                 style={{
                   fontFamily: FONTS.mono,
-                  fontSize: 16,
+                  fontSize: isPortrait ? 22 : 16,
                   fontWeight: 800,
                   color: isHighlighted ? COLORS.harmonicGreen : COLORS.criticalGold,
                   flexShrink: 0,
                 }}
               >
-                {item.date}
+                {isPortrait ? item.shortDate : item.date}
               </span>
               <span
                 style={{
-                  fontSize: 17,
-                  fontWeight: isHighlighted ? 700 : 500,
+                  fontSize: isPortrait ? 24 : 17,
+                  fontWeight: isHighlighted ? 800 : 600,
                   color: COLORS.textPrimary,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                 }}
               >
-                {item.label}
+                {isPortrait ? item.shortLabel : item.label}
               </span>
             </div>
           );
@@ -353,25 +360,26 @@ export const Scene5Proved: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 262,
-            left: 64,
-            right: 64,
+            top: isPortrait ? 454 : 262,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
             display: 'grid',
-            gridTemplateColumns: '1.05fr 0.95fr',
-            gap: 28,
+            gridTemplateColumns: isPortrait ? '1fr' : '1.05fr 0.95fr',
+            gap: isPortrait ? 20 : 28,
             opacity: actAOpacity,
           }}
         >
           <BrowserWindow
+            isPortrait={isPortrait}
             url="alpo.ge/remark.pdf"
             badgeText="原始公告 · 2026.11.20"
             badgeColor={COLORS.criticalGold}
             src="screenshots/alpo-release.png"
-            height={590}
+            height={isPortrait ? 526 : 590}
             imgStyle={{
-              objectPosition: '62% 22%',
-              transform: 'scale(1.66)',
-              transformOrigin: '66% 24%',
+              objectPosition: isPortrait ? '64% 22%' : '62% 22%',
+              transform: isPortrait ? 'scale(1.86)' : 'scale(1.66)',
+              transformOrigin: isPortrait ? '70% 24%' : '66% 24%',
             }}
             highlightNote="“I believe I have, working with Claude, discovered a proof of the Riemann Hypothesis.”"
             highlightColor={COLORS.criticalGold}
@@ -380,14 +388,15 @@ export const Scene5Proved: React.FC<SceneProps> = ({
           />
 
           <BrowserWindow
+            isPortrait={isPortrait}
             url="en.wikipedia.org/wiki/Riemann_hypothesis"
             badgeText="维基百科已改写"
             badgeColor={COLORS.primeCyan}
             src="screenshots/wiki-rh.png"
-            height={590}
+            height={isPortrait ? 526 : 590}
             imgStyle={{
               objectPosition: '36% 24%',
-              transform: 'scale(1.42)',
+              transform: isPortrait ? 'scale(1.52)' : 'scale(1.42)',
               transformOrigin: '34% 25%',
             }}
             highlightNote="词条首句已从「猜想」改为：“the Riemann hypothesis is the theorem”"
@@ -403,24 +412,25 @@ export const Scene5Proved: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 262,
-            left: 64,
-            right: 64,
+            top: isPortrait ? 454 : 262,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
             display: 'grid',
-            gridTemplateColumns: '1.22fr 0.78fr',
-            gap: 28,
+            gridTemplateColumns: isPortrait ? '1fr' : '1.22fr 0.78fr',
+            gap: isPortrait ? 20 : 28,
             opacity: actBOpacity,
           }}
         >
           <BrowserWindow
+            isPortrait={isPortrait}
             url="github.com/leanprover-community/riemann-hypothesis"
             badgeText="开源形式化仓库"
             badgeColor={COLORS.zetaViolet}
             src="screenshots/github-rh.png"
-            height={590}
+            height={isPortrait ? 516 : 590}
             imgStyle={{
               objectPosition: '42% 18%',
-              transform: 'scale(1.12)',
+              transform: isPortrait ? 'scale(1.18)' : 'scale(1.12)',
               transformOrigin: '42% 18%',
             }}
             highlightNote="全球 100+ 数学与 Lean 开发者协同整理、清洗与审查这份历史性代码库"
@@ -436,26 +446,26 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              gap: 20,
+              gap: isPortrait ? 16 : 20,
             }}
           >
             {/* Card 1: Initial Release */}
             <div
               style={{
-                padding: '28px 32px',
+                padding: isPortrait ? '24px 30px' : '28px 32px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1px solid ${COLORS.zetaViolet}66`,
                 boxShadow: '0 16px 40px rgba(0, 0, 0, 0.4)',
               }}
             >
-              <div style={{ fontSize: 18, color: COLORS.zetaViolet, fontWeight: 700 }}>
+              <div style={{ fontSize: isPortrait ? 25 : 18, color: COLORS.zetaViolet, fontWeight: 700 }}>
                 2026.11.20 · 首发 Lean 4 完整证明库
               </div>
               <div
                 style={{
                   fontFamily: FONTS.mono,
-                  fontSize: 56,
+                  fontSize: isPortrait ? 68 : 56,
                   fontWeight: 800,
                   color: COLORS.textPrimary,
                   marginTop: 8,
@@ -464,7 +474,7 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               >
                 1,700 万行
               </div>
-              <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 10 }}>
+              <div style={{ fontSize: isPortrait ? 26 : 20, color: COLORS.textSecondary, marginTop: 10, lineHeight: 1.45 }}>
                 横跨 <strong style={{ color: COLORS.primeCyan }}>175,187 个文件</strong>，若转成人类文字论文预计超过 25 万页
               </div>
             </div>
@@ -488,13 +498,13 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               />
               <div
                 style={{
-                  padding: '8px 20px',
+                  padding: isPortrait ? '10px 24px' : '8px 20px',
                   borderRadius: 999,
                   backgroundColor: 'rgba(52, 211, 153, 0.16)',
                   border: `1px solid ${COLORS.harmonicGreen}`,
                   color: COLORS.harmonicGreen,
-                  fontSize: 19,
-                  fontWeight: 700,
+                  fontSize: isPortrait ? 25 : 19,
+                  fontWeight: 800,
                 }}
               >
                 ↓ 5 天后团队重构压缩 (-99.5%)
@@ -511,7 +521,7 @@ export const Scene5Proved: React.FC<SceneProps> = ({
             {/* Card 2: Shortened Proof */}
             <div
               style={{
-                padding: '28px 32px',
+                padding: isPortrait ? '24px 30px' : '28px 32px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1.5px solid ${COLORS.harmonicGreen}88`,
@@ -519,13 +529,13 @@ export const Scene5Proved: React.FC<SceneProps> = ({
                 transform: `scale(${0.96 + 0.04 * shrinkProgress})`,
               }}
             >
-              <div style={{ fontSize: 18, color: COLORS.harmonicGreen, fontWeight: 700 }}>
+              <div style={{ fontSize: isPortrait ? 25 : 18, color: COLORS.harmonicGreen, fontWeight: 700 }}>
                 2026.11.25 · 高效精简版本发布
               </div>
               <div
                 style={{
                   fontFamily: FONTS.mono,
-                  fontSize: 56,
+                  fontSize: isPortrait ? 68 : 56,
                   fontWeight: 800,
                   color: COLORS.harmonicGreen,
                   marginTop: 8,
@@ -534,7 +544,7 @@ export const Scene5Proved: React.FC<SceneProps> = ({
               >
                 7.6 万行
               </div>
-              <div style={{ fontSize: 20, color: COLORS.textSecondary, marginTop: 10 }}>
+              <div style={{ fontSize: isPortrait ? 26 : 20, color: COLORS.textSecondary, marginTop: 10, lineHeight: 1.45 }}>
                 逻辑更紧凑清晰，滑铁卢大学等学者已据此整理出人类可读导读论文
               </div>
             </div>
@@ -547,24 +557,25 @@ export const Scene5Proved: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 262,
-            left: 64,
-            right: 64,
+            top: isPortrait ? 454 : 262,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 28,
+            gridTemplateColumns: isPortrait ? '1fr' : '1fr 1fr',
+            gap: isPortrait ? 20 : 28,
             opacity: actCOpacity,
           }}
         >
           <BrowserWindow
+            isPortrait={isPortrait}
             url="leanprover-community.github.io/blog/posts/riemann-hypothesis/"
             badgeText="官方联合声明 · 11.21"
             badgeColor={COLORS.harmonicGreen}
             src="screenshots/lean-blog.png"
-            height={590}
+            height={isPortrait ? 526 : 590}
             imgStyle={{
               objectPosition: '48% 36%',
-              transform: 'scale(1.42)',
+              transform: isPortrait ? 'scale(1.52)' : 'scale(1.42)',
               transformOrigin: '48% 38%',
             }}
             highlightNote="Lean FRO & Mathlib 联合声明：“We have full confidence that Alpöge's proof is correct.”"
@@ -575,14 +586,15 @@ export const Scene5Proved: React.FC<SceneProps> = ({
 
           <div style={{ position: 'relative' }}>
             <BrowserWindow
+              isPortrait={isPortrait}
               url="math.mit.edu/~drew/grh/"
               badgeText="MIT 独立复核全通过"
               badgeColor={COLORS.primeCyan}
               src="screenshots/mit-grh.png"
-              height={590}
+              height={isPortrait ? 526 : 590}
               imgStyle={{
                 objectPosition: '48% 68%',
-                transform: 'scale(1.38)',
+                transform: isPortrait ? 'scale(1.50)' : 'scale(1.38)',
                 transformOrigin: '48% 72%',
               }}
               highlightNote="175,187 个文件零错误通过 · 多套独立校验程序复核 · 仅用到三条最基础的数学公理"
@@ -595,18 +607,18 @@ export const Scene5Proved: React.FC<SceneProps> = ({
             <div
               style={{
                 position: 'absolute',
-                top: 66,
+                top: isPortrait ? 78 : 66,
                 right: 22,
                 opacity: sealPop,
                 transform: `rotate(6deg) scale(${1.25 - 0.25 * sealPop})`,
-                padding: '10px 20px',
+                padding: isPortrait ? '12px 24px' : '10px 20px',
                 borderRadius: 14,
                 backgroundColor: 'rgba(5, 8, 20, 0.92)',
                 border: `2px solid ${COLORS.harmonicGreen}`,
                 boxShadow: `0 0 28px ${COLORS.harmonicGreenGlow}`,
                 color: COLORS.harmonicGreen,
                 fontFamily: FONTS.mono,
-                fontSize: 20,
+                fontSize: isPortrait ? 25 : 20,
                 fontWeight: 800,
                 letterSpacing: 1.5,
               }}

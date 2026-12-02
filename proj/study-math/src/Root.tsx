@@ -26,6 +26,14 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
       />
       <Composition
+        id="RiemannHypothesisMobile"
+        component={RiemannHypothesis}
+        durationInFrames={TOTAL_DURATION_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
         id="Scene1-Intro"
         component={Scene1Intro}
         durationInFrames={SCENE_DURATIONS.intro}

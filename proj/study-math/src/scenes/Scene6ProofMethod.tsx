@@ -37,7 +37,8 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
   totalDurationFrames = 8100,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isPortrait = height > width;
 
   // Exact timings for the 6 plain-language narration lines in 'proofMethod':
   // 0: Step 1 - Don't chase infinite zeros; watch prime waves instead
@@ -242,9 +243,9 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 96,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 128 : 96,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'baseline',
@@ -252,8 +253,9 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           transform: `translateY(${(1 - headerIn) * 16}px)`,
         }}
       >
-        <div style={{ fontSize: 42, fontWeight: 800, letterSpacing: 1 }}>
+        <div style={{ fontSize: isPortrait ? 46 : 42, fontWeight: 800, letterSpacing: 0.5, lineHeight: 1.25 }}>
           听起来高深，其实核心就四招：
+          {isPortrait && <br />}
           <span style={{ color: COLORS.criticalGold }}>反着查 → 接力放大 → 两头夹击 → 找甜点</span>
         </div>
       </div>
@@ -262,12 +264,12 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 168,
-          left: 64,
-          right: 64,
+          top: isPortrait ? 266 : 168,
+          left: isPortrait ? 34 : 64,
+          right: isPortrait ? 34 : 64,
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 16,
+          gridTemplateColumns: isPortrait ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+          gap: isPortrait ? 12 : 16,
         }}
       >
         {STEPS.map((s, idx) => {
@@ -277,7 +279,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             <div
               key={s.num}
               style={{
-                padding: '13px 20px',
+                padding: isPortrait ? '13px 18px' : '13px 20px',
                 borderRadius: 16,
                 backgroundColor: isActive ? 'rgba(15, 23, 46, 0.95)' : COLORS.bgPanel,
                 border: isActive
@@ -287,12 +289,12 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 opacity: isActive ? 1 : isDone ? 0.72 : 0.4,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 12,
+                gap: 10,
               }}
             >
               <span
                 style={{
-                  fontSize: 18,
+                  fontSize: isPortrait ? 23 : 18,
                   fontWeight: 800,
                   color: isDone ? COLORS.harmonicGreen : s.accent,
                   flexShrink: 0,
@@ -302,9 +304,12 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: 19,
-                  fontWeight: isActive ? 700 : 500,
+                  fontSize: isPortrait ? 24 : 19,
+                  fontWeight: isActive ? 800 : 600,
                   color: COLORS.textPrimary,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
               >
                 {s.title}
@@ -321,14 +326,15 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 254,
-            left: 64,
-            right: 64,
-            height: 644,
+            top: isPortrait ? 418 : 254,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
+            height: isPortrait ? 1236 : 644,
             display: 'grid',
-            gridTemplateColumns: '0.86fr 210px 1.14fr',
+            gridTemplateColumns: isPortrait ? '1fr' : '0.86fr 210px 1.14fr',
+            gridTemplateRows: isPortrait ? '0.96fr 88px 1.12fr' : undefined,
             alignItems: 'center',
-            gap: 18,
+            gap: isPortrait ? 12 : 18,
             opacity: stage0Op,
           }}
         >
@@ -336,7 +342,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           <div
             style={{
               height: '100%',
-              padding: '28px 32px',
+              padding: isPortrait ? '22px 28px' : '28px 32px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1px solid ${COLORS.poleCoral}55`,
@@ -349,17 +355,17 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               <div
                 style={{
                   display: 'inline-block',
-                  padding: '6px 14px',
+                  padding: isPortrait ? '7px 18px' : '6px 14px',
                   borderRadius: 999,
                   backgroundColor: 'rgba(251, 113, 133, 0.16)',
                   color: COLORS.poleCoral,
-                  fontSize: 17,
-                  fontWeight: 700,
+                  fontSize: isPortrait ? 24 : 17,
+                  fontWeight: 800,
                 }}
               >
                 ✗ 老办法：硬查零点（行不通）
               </div>
-              <div style={{ fontSize: 32, fontWeight: 800, marginTop: 14 }}>
+              <div style={{ fontSize: isPortrait ? 38 : 32, fontWeight: 800, marginTop: 10 }}>
                 大海捞针，永远数不到头
               </div>
             </div>
@@ -404,13 +410,13 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 />
               </g>
               {/* Live hopeless counter */}
-              <rect x="98" y="256" width="344" height="52" rx="12" fill="rgba(5, 8, 20, 0.92)" stroke={COLORS.poleCoral} strokeWidth="1.5" />
-              <text x="270" y="289" textAnchor="middle" fill={COLORS.poleCoral} fontSize="19" fontWeight="800" fontFamily={FONTS.mono}>
+              <rect x={isPortrait ? 58 : 98} y="250" width={isPortrait ? 424 : 344} height={isPortrait ? 58 : 52} rx="12" fill="rgba(5, 8, 20, 0.92)" stroke={COLORS.poleCoral} strokeWidth="1.5" />
+              <text x="270" y="287" textAnchor="middle" fill={COLORS.poleCoral} fontSize={isPortrait ? 25 : 19} fontWeight="800" fontFamily={FONTS.mono}>
                 已查 {searchCount.toFixed(1)} 万亿个 → 还有 ∞ 个！
               </text>
             </svg>
 
-            <div style={{ fontSize: 19, color: COLORS.textSecondary, textAlign: 'center' }}>
+            <div style={{ fontSize: isPortrait ? 25 : 19, color: COLORS.textSecondary, textAlign: 'center', fontWeight: isPortrait ? 600 : 400 }}>
               就算全球超算一起跑，也永远查不完无穷多个零点
             </div>
           </div>
@@ -419,21 +425,22 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           <div
             style={{
               display: 'flex',
-              flexDirection: 'column',
+              flexDirection: isPortrait ? 'row' : 'column',
               alignItems: 'center',
-              gap: 16,
+              justifyContent: 'center',
+              gap: isPortrait ? 24 : 16,
               opacity: wavePanelIn,
               transform: `scale(${0.86 + 0.14 * wavePanelIn})`,
             }}
           >
             <div
               style={{
-                padding: '12px 18px',
+                padding: '12px 24px',
                 borderRadius: 16,
                 backgroundColor: 'rgba(56, 189, 248, 0.16)',
                 border: `1.5px solid ${COLORS.primeCyan}`,
                 color: COLORS.primeCyan,
-                fontSize: 22,
+                fontSize: isPortrait ? 28 : 22,
                 fontWeight: 800,
                 textAlign: 'center',
               }}
@@ -441,7 +448,13 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               反着查！
             </div>
             {/* Flowing animated chevrons */}
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 6,
+                transform: isPortrait ? 'rotate(90deg)' : undefined,
+              }}
+            >
               {[0, 1, 2].map((i) => {
                 const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(frame * 0.18 - i * 0.9));
                 return (
@@ -459,10 +472,8 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 );
               })}
             </div>
-            <div style={{ fontSize: 18, color: COLORS.textSecondary, textAlign: 'center', lineHeight: 1.45 }}>
-              不追星星
-              <br />
-              改看海浪有多高！
+            <div style={{ fontSize: isPortrait ? 27 : 18, fontWeight: isPortrait ? 700 : 400, color: COLORS.textSecondary, textAlign: 'center', lineHeight: 1.45 }}>
+              {isPortrait ? '不追星星，改看海浪有多高！' : <>不追星星<br />改看海浪有多高！</>}
             </div>
           </div>
 
@@ -470,7 +481,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           <div
             style={{
               height: '100%',
-              padding: '28px 34px',
+              padding: isPortrait ? '22px 28px' : '28px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.harmonicGreen}88`,
@@ -487,23 +498,23 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 <div
                   style={{
                     display: 'inline-block',
-                    padding: '6px 14px',
+                    padding: isPortrait ? '7px 18px' : '6px 14px',
                     borderRadius: 999,
                     backgroundColor: 'rgba(52, 211, 153, 0.16)',
                     color: COLORS.harmonicGreen,
-                    fontSize: 17,
-                    fontWeight: 700,
+                    fontSize: isPortrait ? 24 : 17,
+                    fontWeight: 800,
                   }}
                 >
                   ✓ 新思路：盯住素数「安全水位」
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 800, marginTop: 12 }}>
+                <div style={{ fontSize: isPortrait ? 36 : 32, fontWeight: 800, marginTop: 10 }}>
                   海浪冲不破防波堤 ＝ 外面绝无跑偏零点！
                 </div>
               </div>
             </div>
 
-            <svg width="100%" height="360" viewBox="0 0 640 360">
+            <svg width="100%" height={isPortrait ? 330 : 360} viewBox="0 0 640 360">
               {/* Calm centerline */}
               <line x1="44" y1="168" x2="594" y2="168" stroke={COLORS.gridAxis} strokeWidth="1.5" strokeDasharray="6 6" />
 
@@ -537,30 +548,30 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               />
 
               {/* Labels */}
-              <text x="54" y="42" fill={COLORS.primeCyan} fontSize="20" fontWeight="700">
+              <text x="48" y="42" fill={COLORS.primeCyan} fontSize={isPortrait ? 24 : 20} fontWeight="800">
                 ≈ 素数的真实起伏波浪
               </text>
-              <text x="412" y="64" fill={COLORS.harmonicGreen} fontSize="21" fontWeight="800">
+              <text x="404" y="64" fill={COLORS.harmonicGreen} fontSize={isPortrait ? 25 : 21} fontWeight="800">
                 安全水位天花板
               </text>
-              <text x="412" y="294" fill={COLORS.harmonicGreen} fontSize="21" fontWeight="800">
+              <text x={isPortrait ? 446 : 412} y="294" fill={COLORS.harmonicGreen} fontSize={isPortrait ? 25 : 21} fontWeight="800">
                 安全水位地板
               </text>
 
               {/* Rogue off-line zero trying to cause a tsunami -> blocked! */}
               <g opacity={rogueReject}>
-                <rect x="64" y="292" width="320" height="50" rx="12" fill="rgba(5, 8, 20, 0.9)" stroke={COLORS.criticalGold} strokeWidth="1.5" />
-                <circle cx="94" cy="317" r="9" fill={COLORS.poleCoral} />
-                <line x1="83" y1="306" x2="105" y2="328" stroke="#FFFFFF" strokeWidth="3" />
-                <text x="116" y="324" fill={COLORS.textPrimary} fontSize="18" fontWeight="700">
+                <rect x={isPortrait ? 24 : 44} y="290" width={isPortrait ? 386 : 320} height={isPortrait ? 54 : 50} rx="12" fill="rgba(5, 8, 20, 0.9)" stroke={COLORS.criticalGold} strokeWidth="1.5" />
+                <circle cx={isPortrait ? 54 : 76} cy="317" r="10" fill={COLORS.poleCoral} />
+                <line x1={isPortrait ? 42 : 64} y1="305" x2={isPortrait ? 66 : 88} y2="329" stroke="#FFFFFF" strokeWidth="3" />
+                <text x={isPortrait ? 76 : 98} y="325" fill={COLORS.textPrimary} fontSize={isPortrait ? 22 : 18} fontWeight="800">
                   没有失控巨浪 → 绝无跑偏零点！
                 </text>
               </g>
             </svg>
 
-            <div style={{ fontSize: 19, color: COLORS.textSecondary, display: 'flex', justifyContent: 'space-between' }}>
-              <span>呼应前面：零点一旦跑偏，素数波浪就会掀起滔天巨浪</span>
-              <span style={{ color: COLORS.textMuted, fontSize: 16 }}>（数学依据：朗道判别法）</span>
+            <div style={{ fontSize: isPortrait ? 24 : 19, color: COLORS.textSecondary, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>呼应前面：零点跑偏就会掀巨浪</span>
+              <span style={{ color: COLORS.textMuted, fontSize: isPortrait ? 20 : 16 }}>（朗道判别法）</span>
             </div>
           </div>
         </div>
@@ -573,13 +584,13 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 254,
-            left: 64,
-            right: 64,
-            height: 644,
+            top: isPortrait ? 418 : 254,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
+            height: isPortrait ? 1236 : 644,
             display: 'flex',
             flexDirection: 'column',
-            gap: 20,
+            gap: isPortrait ? 16 : 20,
             opacity: stage1Op,
           }}
         >
@@ -587,9 +598,9 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 24,
-              height: 174,
+              gridTemplateColumns: isPortrait ? '1fr' : '1fr 1fr',
+              gap: isPortrait ? 14 : 24,
+              height: isPortrait ? 336 : 174,
               opacity: topCompareIn,
               transform: `translateY(${(1 - topCompareIn) * 18}px)`,
             }}
@@ -597,7 +608,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             {/* Soft Curve Ribbon */}
             <div
               style={{
-                padding: '20px 28px',
+                padding: isPortrait ? '18px 26px' : '20px 28px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1px solid ${COLORS.primeCyan}55`,
@@ -608,10 +619,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               }}
             >
               <div>
-                <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.primeCyan }}>
+                <div style={{ fontSize: isPortrait ? 32 : 24, fontWeight: 800, color: COLORS.primeCyan }}>
                   曲线世界：像柔软丝带
                 </div>
-                <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.45 }}>
+                <div style={{ fontSize: isPortrait ? 25 : 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.4 }}>
                   可以反复「切片求导」，轻松把微小破绽放大抓现形！
                 </div>
               </div>
@@ -636,7 +647,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                     strokeDasharray="5 4"
                   />
                 ))}
-                <text x="105" y="106" textAnchor="middle" fill={COLORS.harmonicGreen} fontSize="15" fontWeight="700">
+                <text x="105" y="106" textAnchor="middle" fill={COLORS.harmonicGreen} fontSize={isPortrait ? 19 : 15} fontWeight="800">
                   ✓ 轻松切开放大
                 </text>
               </svg>
@@ -645,7 +656,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             {/* Hard Integer Bricks */}
             <div
               style={{
-                padding: '20px 28px',
+                padding: isPortrait ? '18px 26px' : '20px 28px',
                 borderRadius: 22,
                 backgroundColor: COLORS.bgCard,
                 border: `1px solid ${COLORS.poleCoral}55`,
@@ -656,10 +667,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               }}
             >
               <div>
-                <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.poleCoral }}>
+                <div style={{ fontSize: isPortrait ? 32 : 24, fontWeight: 800, color: COLORS.poleCoral }}>
                   整数世界：像坚硬砖头
                 </div>
-                <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.45 }}>
+                <div style={{ fontSize: isPortrait ? 25 : 19, color: COLORS.textSecondary, marginTop: 8, lineHeight: 1.4 }}>
                   2、3、5、7 是一块块孤立硬砖，刀切不动，卡了 167 年！
                 </div>
               </div>
@@ -679,7 +690,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                       y="27"
                       textAnchor="middle"
                       fill={COLORS.textPrimary}
-                      fontSize="20"
+                      fontSize="22"
                       fontWeight="800"
                       fontFamily={FONTS.mono}
                     >
@@ -692,7 +703,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                   <line x1="-18" y1="-8" x2="18" y2="12" stroke={COLORS.criticalGold} strokeWidth="3.5" strokeLinecap="round" />
                   <circle cx="0" cy="14" r={3 + brickBounce * 4} fill={COLORS.criticalGold} opacity={1 - brickBounce * 0.6} />
                 </g>
-                <text x="110" y="106" textAnchor="middle" fill={COLORS.poleCoral} fontSize="15" fontWeight="700">
+                <text x="110" y="106" textAnchor="middle" fill={COLORS.poleCoral} fontSize={isPortrait ? 19 : 15} fontWeight="800">
                   ✗ 硬砖头切不动！
                 </text>
               </svg>
@@ -703,7 +714,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           <div
             style={{
               flex: 1,
-              padding: '26px 36px',
+              padding: isPortrait ? '22px 28px' : '26px 36px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.zetaViolet}88`,
@@ -715,19 +726,136 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               transform: `translateY(${(1 - relayIn) * 22}px)`,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: isPortrait ? 'column' : 'row',
+                justifyContent: 'space-between',
+                alignItems: isPortrait ? 'flex-start' : 'center',
+                gap: isPortrait ? 6 : 0,
+              }}
+            >
               <div>
-                <div style={{ fontSize: 30, fontWeight: 800, color: COLORS.textPrimary }}>
-                  Alpöge × Claude 绝妙奇招：造一串
+                <div style={{ fontSize: isPortrait ? 35 : 30, fontWeight: 800, color: COLORS.textPrimary }}>
+                  Alpöge × Claude 奇招：造一串
                   <span style={{ color: COLORS.criticalGold }}>「接力放大镜」</span>！
                 </div>
               </div>
-              <div style={{ fontSize: 17, color: COLORS.textMuted }}>
+              <div style={{ fontSize: isPortrait ? 22 : 17, color: COLORS.textMuted }}>
                 专业名词：链式西塔提升（Chaining Theta Lifts）
               </div>
             </div>
 
-            {/* Full-width Animated Optical Magnifying Pipeline SVG */}
+            {/* Portrait: Tall Vertical Optical Magnifying Pipeline SVG | Landscape: Horizontal */}
+            {isPortrait ? (
+              <svg width="100%" height="640" viewBox="0 0 900 690">
+                {(() => {
+                  const vLenses = [165, 300, 435, 570];
+                  const vSpeckY = 58 + beamT * 585;
+                  const vPassed = vLenses.reduce(
+                    (acc, ly) =>
+                      acc +
+                      interpolate(vSpeckY, [ly - 28, ly + 28], [0, 1], {
+                        extrapolateLeft: 'clamp',
+                        extrapolateRight: 'clamp',
+                      }),
+                    0,
+                  );
+                  const vRad = 10 + vPassed * 9;
+                  const labels = ['第 1 级放大镜', '第 2 级放大镜', '第 3 级放大镜', '第 m 级放大镜'];
+                  const mults = ['放大 ×1', '放大 ×2', '放大 ×3', '放大 ×m ！'];
+                  return (
+                    <>
+                      <line x1="450" y1="50" x2="450" y2="655" stroke="rgba(167, 139, 250, 0.25)" strokeWidth="10" strokeLinecap="round" />
+                      <line x1="450" y1="50" x2="450" y2={vSpeckY} stroke={COLORS.zetaViolet} strokeWidth="10" strokeLinecap="round" />
+
+                      <text x="345" y="64" textAnchor="end" fill={COLORS.textSecondary} fontSize="29" fontWeight="800">
+                        微小破绽（看不清）→
+                      </text>
+
+                      {vLenses.map((ly, idx) => {
+                        const hit = vSpeckY >= ly - 8;
+                        const hitPulse = hit ? Math.max(0, 1 - Math.abs(vSpeckY - ly) / 95) : 0;
+                        const color = idx === 3 ? COLORS.harmonicGreen : COLORS.zetaViolet;
+                        return (
+                          <g key={ly}>
+                            {hitPulse > 0.02 && (
+                              <circle
+                                cx="450"
+                                cy={ly}
+                                r={52 + (1 - hitPulse) * 44}
+                                fill="none"
+                                stroke={color}
+                                strokeWidth="3.5"
+                                opacity={hitPulse * 0.7}
+                              />
+                            )}
+                            {/* Horizontal magnifying glass handle + elliptical lens */}
+                            <line
+                              x1="518"
+                              y1={ly + 16}
+                              x2="564"
+                              y2={ly + 36}
+                              stroke={hit ? COLORS.criticalGold : COLORS.textMuted}
+                              strokeWidth="10"
+                              strokeLinecap="round"
+                            />
+                            <ellipse
+                              cx="450"
+                              cy={ly}
+                              rx="78"
+                              ry="34"
+                              fill={hit ? `${color}28` : 'rgba(15, 23, 46, 0.85)'}
+                              stroke={hit ? color : COLORS.borderBright}
+                              strokeWidth={hit ? '4.5' : '2.5'}
+                            />
+                            <text
+                              x="335"
+                              y={ly + 10}
+                              textAnchor="end"
+                              fill={hit ? COLORS.textPrimary : COLORS.textSecondary}
+                              fontSize="31"
+                              fontWeight="800"
+                            >
+                              {labels[idx]}
+                            </text>
+                            <rect
+                              x="582"
+                              y={ly - 25}
+                              width="196"
+                              height="52"
+                              rx="12"
+                              fill={hit ? 'rgba(5, 8, 20, 0.92)' : 'rgba(5, 8, 20, 0.45)'}
+                              stroke={hit ? (idx === 3 ? COLORS.harmonicGreen : COLORS.criticalGold) : COLORS.borderSubtle}
+                              strokeWidth="2"
+                            />
+                            <text
+                              x="680"
+                              y={ly + 11}
+                              textAnchor="middle"
+                              fill={hit ? (idx === 3 ? COLORS.harmonicGreen : COLORS.criticalGold) : COLORS.textMuted}
+                              fontSize="29"
+                              fontWeight="800"
+                            >
+                              {mults[idx]}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      {/* Growing Red Flaw Orb */}
+                      <circle cx="450" cy={vSpeckY} r={vRad * 1.6} fill={COLORS.poleCoral} opacity={0.24} />
+                      <circle cx="450" cy={vSpeckY} r={vRad} fill={COLORS.poleCoral} stroke="#FFF1F2" strokeWidth="3.5" />
+                      {vPassed > 3.2 && (
+                        <text x="530" y={Math.min(660, vSpeckY + 12)} fill={COLORS.poleCoral} fontSize="34" fontWeight="800">
+                          ← 原形毕露！
+                        </text>
+                      )}
+                    </>
+                  );
+                })()}
+              </svg>
+            ) : (
             <svg width="100%" height="295" viewBox="0 0 1680 295">
               {/* Glowing optical track */}
               <line x1="90" y1="138" x2="1560" y2="138" stroke="rgba(167, 139, 250, 0.25)" strokeWidth="8" strokeLinecap="round" />
@@ -859,6 +987,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 )}
               </g>
             </svg>
+            )}
 
             <div
               style={{
@@ -866,10 +995,12 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 borderRadius: 14,
                 backgroundColor: 'rgba(5, 8, 20, 0.72)',
                 border: `1px solid ${COLORS.borderSubtle}`,
-                fontSize: 20,
+                fontSize: isPortrait ? 24 : 20,
                 color: COLORS.textSecondary,
                 display: 'flex',
+                flexDirection: isPortrait ? 'column' : 'row',
                 justifyContent: 'space-between',
+                gap: isPortrait ? 6 : 0,
               }}
             >
               <span>核心直觉：哪怕素数破绽小到肉眼看不见，连过 m 级放大镜也会滚成庞然大物！</span>
@@ -886,20 +1017,21 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 254,
-            left: 64,
-            right: 64,
-            height: 644,
+            top: isPortrait ? 418 : 254,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
+            height: isPortrait ? 1236 : 644,
             display: 'grid',
-            gridTemplateColumns: '1.16fr 0.84fr',
-            gap: 28,
+            gridTemplateColumns: isPortrait ? '1fr' : '1.16fr 0.84fr',
+            gridTemplateRows: isPortrait ? '1.12fr 0.88fr' : undefined,
+            gap: isPortrait ? 18 : 28,
             opacity: stage2Op,
           }}
         >
           {/* Left: Dramatic Hydraulic Sandwich Press Animation */}
           <div
             style={{
-              padding: '24px 30px',
+              padding: isPortrait ? '22px 26px' : '24px 30px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1px solid ${COLORS.borderBright}`,
@@ -909,11 +1041,11 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               opacity: pressIn,
             }}
           >
-            <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.textPrimary }}>
-              算不出中间的「超级大数」？那就上下一挤，直接让它抵消！
+            <div style={{ fontSize: isPortrait ? 33 : 28, fontWeight: 800, color: COLORS.textPrimary }}>
+              算不出中间的「超级大数」？上下一挤直接抵消！
             </div>
 
-            <svg width="100%" height="520" viewBox="0 0 920 520">
+            <svg width="100%" height={isPortrait ? 560 : 520} viewBox="0 0 920 520">
               {/* Top Ceiling Hydraulic Piston descending */}
               <g transform={`translate(0, ${clampT * 88})`}>
                 {/* Piston rods */}
@@ -921,22 +1053,22 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 <rect x="652" y="-110" width="28" height="128" fill="#475569" />
                 {/* Heavy ceiling beam */}
                 <rect
-                  x="44"
-                  y="14"
-                  width="832"
-                  height="94"
+                  x="30"
+                  y="10"
+                  width="860"
+                  height="102"
                   rx="18"
                   fill="rgba(56, 189, 248, 0.18)"
                   stroke={COLORS.primeCyan}
                   strokeWidth="3"
                 />
-                <text x="80" y="54" fill={COLORS.primeCyan} fontSize="24" fontWeight="800">
+                <text x="64" y="54" fill={COLORS.primeCyan} fontSize={isPortrait ? 28 : 24} fontWeight="800">
                   ▼ 上压天花板（定理 1 &amp; 2）
                 </text>
-                <text x="80" y="88" fill={COLORS.textPrimary} fontSize="21" fontWeight="600">
-                  高度上限 ＝【大怪兽】− m 倍破绽 + 小损耗
+                <text x="64" y="92" fill={COLORS.textPrimary} fontSize={isPortrait ? 25 : 21} fontWeight="700">
+                  上限 ＝【大怪兽】− m 倍破绽 + 小损耗
                 </text>
-                <text x="840" y="70" textAnchor="end" fill={COLORS.primeCyan} fontSize="20" fontWeight="700">
+                <text x="860" y="70" textAnchor="end" fill={COLORS.primeCyan} fontSize={isPortrait ? 24 : 20} fontWeight="800">
                   破绽越大压越低 ↓
                 </text>
               </g>
@@ -949,20 +1081,20 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                   style={{ transformOrigin: '460px 260px' }}
                 >
                   <rect
-                    x="190"
-                    y="196"
-                    width="540"
-                    height="128"
+                    x="150"
+                    y="192"
+                    width="620"
+                    height="136"
                     rx="24"
                     fill="rgba(167, 139, 250, 0.22)"
                     stroke={COLORS.zetaViolet}
                     strokeWidth="3"
                     strokeDasharray="10 6"
                   />
-                  <text x="460" y="248" textAnchor="middle" fill={COLORS.criticalGold} fontSize="34" fontWeight="800">
+                  <text x="460" y="248" textAnchor="middle" fill={COLORS.criticalGold} fontSize={isPortrait ? 38 : 34} fontWeight="800">
                     👾 算不出来的超级大怪兽
                   </text>
-                  <text x="460" y="290" textAnchor="middle" fill={COLORS.textSecondary} fontSize="21">
+                  <text x="460" y="294" textAnchor="middle" fill={COLORS.textSecondary} fontSize={isPortrait ? 25 : 21}>
                     极其庞大的未知主项（h_main）— 根本不用算它！
                   </text>
                 </g>
@@ -986,10 +1118,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                     );
                   })}
                   <rect
-                    x="220"
-                    y="222"
-                    width="480"
-                    height="76"
+                    x="180"
+                    y="218"
+                    width="560"
+                    height="84"
                     rx="18"
                     fill="rgba(5, 8, 20, 0.94)"
                     stroke={COLORS.harmonicGreen}
@@ -998,10 +1130,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                   />
                   <text
                     x="460"
-                    y="270"
+                    y="272"
                     textAnchor="middle"
                     fill={COLORS.harmonicGreen}
-                    fontSize="30"
+                    fontSize={isPortrait ? 34 : 30}
                     fontWeight="800"
                     opacity={Math.min(1, poofT * 1.4)}
                   >
@@ -1015,22 +1147,22 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 <rect x="240" y="504" width="28" height="128" fill="#475569" />
                 <rect x="652" y="504" width="28" height="128" fill="#475569" />
                 <rect
-                  x="44"
-                  y="412"
-                  width="832"
-                  height="94"
+                  x="30"
+                  y="408"
+                  width="860"
+                  height="102"
                   rx="18"
                   fill="rgba(167, 139, 250, 0.18)"
                   stroke={COLORS.zetaViolet}
                   strokeWidth="3"
                 />
-                <text x="80" y="452" fill={COLORS.zetaViolet} fontSize="24" fontWeight="800">
+                <text x="64" y="452" fill={COLORS.zetaViolet} fontSize={isPortrait ? 28 : 24} fontWeight="800">
                   ▲ 下托铁地板（定理 3）
                 </text>
-                <text x="80" y="486" fill={COLORS.textPrimary} fontSize="21" fontWeight="600">
-                  高度下限 ＝【大怪兽】− 小损耗
+                <text x="64" y="490" fill={COLORS.textPrimary} fontSize={isPortrait ? 25 : 21} fontWeight="700">
+                  下限 ＝【大怪兽】− 小损耗
                 </text>
-                <text x="840" y="468" textAnchor="end" fill={COLORS.zetaViolet} fontSize="20" fontWeight="700">
+                <text x="860" y="468" textAnchor="end" fill={COLORS.zetaViolet} fontSize={isPortrait ? 24 : 20} fontWeight="800">
                   好比「非零整数 ≥ 1」↑
                 </text>
               </g>
@@ -1040,7 +1172,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           {/* Right: Super Clean Plain-Language Cancellation Takeaway */}
           <div
             style={{
-              padding: '32px 34px',
+              padding: isPortrait ? '24px 30px' : '32px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.criticalGold}88`,
@@ -1048,30 +1180,30 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              gap: 24,
+              gap: isPortrait ? 18 : 24,
               opacity: 0.25 + 0.75 * payoffPop,
               transform: `scale(${0.92 + 0.08 * payoffPop})`,
             }}
           >
-            <div style={{ fontSize: 24, color: COLORS.criticalGold, fontWeight: 800 }}>
+            <div style={{ fontSize: isPortrait ? 31 : 24, color: COLORS.criticalGold, fontWeight: 800 }}>
               就像两个人站在同一块巨石上比身高：
             </div>
-            <div style={{ fontSize: 21, color: COLORS.textSecondary, lineHeight: 1.6 }}>
+            <div style={{ fontSize: isPortrait ? 26 : 21, color: COLORS.textSecondary, lineHeight: 1.5 }}>
               巨石到底有多高根本无所谓——只要把两边相同的<strong style={{ color: COLORS.poleCoral }}>「大怪兽」</strong>同时减掉，立刻就能看清真相！
             </div>
 
             {/* Visual pill equation */}
             <div
               style={{
-                padding: '20px 22px',
+                padding: isPortrait ? '18px 20px' : '20px 22px',
                 borderRadius: 18,
                 backgroundColor: 'rgba(5, 8, 20, 0.86)',
                 border: `1px solid ${COLORS.borderBright}`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
-                fontSize: 22,
-                fontWeight: 700,
+                fontSize: isPortrait ? 26 : 22,
+                fontWeight: 800,
                 textAlign: 'center',
               }}
             >
@@ -1083,23 +1215,23 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               </div>
             </div>
 
-            <div style={{ textAlign: 'center', fontSize: 28, color: COLORS.harmonicGreen, fontWeight: 800 }}>
+            <div style={{ textAlign: 'center', fontSize: isPortrait ? 32 : 28, color: COLORS.harmonicGreen, fontWeight: 800 }}>
               ⇓ 直接约掉大怪兽 ⇓
             </div>
 
             <div
               style={{
-                padding: '24px 26px',
+                padding: isPortrait ? '20px 26px' : '24px 26px',
                 borderRadius: 20,
                 backgroundColor: 'rgba(52, 211, 153, 0.16)',
                 border: `2px solid ${COLORS.harmonicGreen}`,
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: 34, fontWeight: 800, color: COLORS.harmonicGreen }}>
+              <div style={{ fontSize: isPortrait ? 44 : 34, fontWeight: 800, color: COLORS.harmonicGreen }}>
                 m 倍破绽 ≤ 工具损耗
               </div>
-              <div style={{ fontSize: 20, color: COLORS.textPrimary, marginTop: 10 }}>
+              <div style={{ fontSize: isPortrait ? 26 : 20, color: COLORS.textPrimary, marginTop: 8, fontWeight: 600 }}>
                 破绽被天花板和地板死死锁住了！
               </div>
             </div>
@@ -1114,20 +1246,21 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 254,
-            left: 64,
-            right: 64,
-            height: 644,
+            top: isPortrait ? 418 : 254,
+            left: isPortrait ? 34 : 64,
+            right: isPortrait ? 34 : 64,
+            height: isPortrait ? 1236 : 644,
             display: 'grid',
-            gridTemplateColumns: '1.18fr 0.82fr',
-            gap: 28,
+            gridTemplateColumns: isPortrait ? '1fr' : '1.18fr 0.82fr',
+            gridTemplateRows: isPortrait ? '1.10fr 0.90fr' : undefined,
+            gap: isPortrait ? 18 : 28,
             opacity: stage3Op,
           }}
         >
           {/* Left: Live Animated Slider + Power vs Wear Tug-of-War */}
           <div
             style={{
-              padding: '26px 34px',
+              padding: isPortrait ? '22px 28px' : '26px 34px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1px solid ${COLORS.borderBright}`,
@@ -1137,21 +1270,21 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             }}
           >
             <div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.textPrimary }}>
-                放大镜串几级最划算？Claude 精准停在「黄金甜点」！
+              <div style={{ fontSize: isPortrait ? 34 : 28, fontWeight: 800, color: COLORS.textPrimary }}>
+                放大镜串几级最划算？精准停在「黄金甜点」！
               </div>
-              <div style={{ fontSize: 19, color: COLORS.textSecondary, marginTop: 6 }}>
-                串太少抓不住破绽；串太多工具损耗滚雪球暴涨；停在刚刚好的中间点，威力最大！
+              <div style={{ fontSize: isPortrait ? 24 : 19, color: COLORS.textSecondary, marginTop: 6 }}>
+                串太少抓不住破绽；串太多损耗暴涨；停在中间最划算！
               </div>
             </div>
 
             {/* Live Twin Comparison Bars */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <span style={{ width: 204, whiteSpace: 'nowrap', fontSize: 19, fontWeight: 700, color: COLORS.harmonicGreen }}>
+                <span style={{ width: isPortrait ? 276 : 204, whiteSpace: 'nowrap', fontSize: isPortrait ? 25 : 19, fontWeight: 800, color: COLORS.harmonicGreen }}>
                   抓破绽威力 (稳步涨)
                 </span>
-                <div style={{ flex: 1, height: 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
+                <div style={{ flex: 1, height: isPortrait ? 26 : 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${powerPct}%`,
@@ -1163,10 +1296,10 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <span style={{ width: 204, whiteSpace: 'nowrap', fontSize: 19, fontWeight: 700, color: COLORS.poleCoral }}>
+                <span style={{ width: isPortrait ? 276 : 204, whiteSpace: 'nowrap', fontSize: isPortrait ? 25 : 19, fontWeight: 800, color: COLORS.poleCoral }}>
                   工具损耗 (滚雪球)
                 </span>
-                <div style={{ flex: 1, height: 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
+                <div style={{ flex: 1, height: isPortrait ? 26 : 22, borderRadius: 999, backgroundColor: 'rgba(148,163,184,0.14)', overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${wearPct}%`,
@@ -1180,18 +1313,18 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             </div>
 
             {/* Clean Visual Curve + Live Sliding Knob */}
-            <svg width="100%" height="290" viewBox="0 0 860 290">
+            <svg width="100%" height={isPortrait ? 278 : 290} viewBox="0 0 860 290">
               <line x1="64" y1="248" x2="800" y2="248" stroke={COLORS.gridAxis} strokeWidth="2" />
               <line x1="64" y1="28" x2="64" y2="248" stroke={COLORS.gridAxis} strokeWidth="2" />
 
               {/* Curves */}
-              <path d={dualCurve.quad} fill="none" stroke={COLORS.poleCoral} strokeWidth="4" />
-              <path d={dualCurve.lin} fill="none" stroke={COLORS.harmonicGreen} strokeWidth="4" />
+              <path d={dualCurve.quad} fill="none" stroke={COLORS.poleCoral} strokeWidth="4.5" />
+              <path d={dualCurve.lin} fill="none" stroke={COLORS.harmonicGreen} strokeWidth="4.5" />
 
-              <text x="640" y="54" fill={COLORS.poleCoral} fontSize="20" fontWeight="800">
+              <text x="604" y="54" fill={COLORS.poleCoral} fontSize={isPortrait ? 26 : 20} fontWeight="800">
                 损耗越往后越吃亏
               </text>
-              <text x="630" y="196" fill={COLORS.harmonicGreen} fontSize="20" fontWeight="800">
+              <text x="600" y="204" fill={COLORS.harmonicGreen} fontSize={isPortrait ? 26 : 20} fontWeight="800">
                 抓破绽威力稳步涨
               </text>
 
@@ -1205,22 +1338,22 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 strokeWidth="2.5"
                 strokeDasharray="6 5"
               />
-              <circle cx={markerX} cy={markerYLin} r="8" fill={COLORS.harmonicGreen} />
-              <circle cx={markerX} cy={markerYQuad} r="8" fill={COLORS.poleCoral} />
+              <circle cx={markerX} cy={markerYLin} r="9" fill={COLORS.harmonicGreen} />
+              <circle cx={markerX} cy={markerYQuad} r="9" fill={COLORS.poleCoral} />
 
               {/* Interactive Slider Track on X Axis */}
               <circle
                 cx={markerX}
                 cy="248"
-                r="13"
+                r="14"
                 fill={netMarginGood ? COLORS.criticalGold : COLORS.textPrimary}
                 stroke="#050814"
                 strokeWidth="3"
               />
-              <text x="80" y="280" fill={COLORS.textMuted} fontSize="17">
+              <text x="80" y="282" fill={COLORS.textMuted} fontSize={isPortrait ? 23 : 17} fontWeight="700">
                 级数太少
               </text>
-              <text x="795" y="280" textAnchor="end" fill={COLORS.poleCoral} fontSize="17">
+              <text x="795" y="282" textAnchor="end" fill={COLORS.poleCoral} fontSize={isPortrait ? 23 : 17} fontWeight="700">
                 级数太多（太亏）
               </text>
 
@@ -1228,21 +1361,21 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
               {isLockedSweet && (
                 <g opacity={sweetPop}>
                   <rect
-                    x={markerX - 165}
-                    y={Math.min(markerYLin, markerYQuad) - 74}
-                    width="330"
-                    height="52"
+                    x={markerX - (isPortrait ? 195 : 165)}
+                    y={Math.min(markerYLin, markerYQuad) - 78}
+                    width={isPortrait ? 390 : 330}
+                    height={isPortrait ? 58 : 52}
                     rx="14"
                     fill="rgba(5, 8, 20, 0.94)"
                     stroke={COLORS.criticalGold}
-                    strokeWidth="2"
+                    strokeWidth="2.5"
                   />
                   <text
                     x={markerX}
                     y={Math.min(markerYLin, markerYQuad) - 41}
                     textAnchor="middle"
                     fill={COLORS.criticalGold}
-                    fontSize="22"
+                    fontSize={isPortrait ? 28 : 22}
                     fontWeight="800"
                   >
                     ★ 黄金甜点（约 √x 级）
@@ -1257,7 +1390,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 borderRadius: 14,
                 backgroundColor: 'rgba(251, 191, 36, 0.14)',
                 border: `1px solid ${COLORS.criticalGold}77`,
-                fontSize: 21,
+                fontSize: isPortrait ? 26 : 21,
                 fontWeight: 800,
                 color: COLORS.textPrimary,
                 textAlign: 'center',
@@ -1270,7 +1403,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
           {/* Right: Mischievous Zeros Snapping Back Onto 0.5 Golden Line! */}
           <div
             style={{
-              padding: '26px 32px',
+              padding: isPortrait ? '20px 28px' : '26px 32px',
               borderRadius: 24,
               backgroundColor: COLORS.bgCard,
               border: `1.5px solid ${COLORS.harmonicGreen}88`,
@@ -1282,15 +1415,15 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
             }}
           >
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 20, color: COLORS.harmonicGreen, fontWeight: 700 }}>
+              <div style={{ fontSize: isPortrait ? 24 : 20, color: COLORS.harmonicGreen, fontWeight: 800 }}>
                 防波墙合拢 · 终极锁定
               </div>
-              <div style={{ fontSize: 30, fontWeight: 800, marginTop: 6 }}>
+              <div style={{ fontSize: isPortrait ? 36 : 30, fontWeight: 800, marginTop: 4 }}>
                 所有零点乖乖归队 0.5 金线！
               </div>
             </div>
 
-            <svg width="100%" height="390" viewBox="0 0 480 390">
+            <svg width="100%" height={isPortrait ? 340 : 390} viewBox="0 0 480 390">
               {/* Critical strip box */}
               <rect
                 x="76"
@@ -1365,13 +1498,13 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 );
               })}
 
-              <text x="76" y="370" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
+              <text x="76" y="374" textAnchor="middle" fill={COLORS.textMuted} fontSize={isPortrait ? 24 : 18} fontFamily={FONTS.mono} fontWeight="700">
                 0
               </text>
-              <text x="240" y="374" textAnchor="middle" fill={COLORS.criticalGold} fontSize="22" fontWeight="800" fontFamily={FONTS.mono}>
+              <text x="240" y="378" textAnchor="middle" fill={COLORS.criticalGold} fontSize={isPortrait ? 28 : 22} fontWeight="800" fontFamily={FONTS.mono}>
                 0.5 金色中轴线
               </text>
-              <text x="404" y="370" textAnchor="middle" fill={COLORS.textMuted} fontSize="18" fontFamily={FONTS.mono}>
+              <text x="404" y="374" textAnchor="middle" fill={COLORS.textMuted} fontSize={isPortrait ? 24 : 18} fontFamily={FONTS.mono} fontWeight="700">
                 1
               </text>
             </svg>
@@ -1384,7 +1517,7 @@ export const Scene6ProofMethod: React.FC<SceneProps> = ({
                 backgroundColor: 'rgba(52, 211, 153, 0.16)',
                 border: `1.5px solid ${COLORS.harmonicGreen}`,
                 textAlign: 'center',
-                fontSize: 22,
+                fontSize: isPortrait ? 28 : 22,
                 fontWeight: 800,
                 color: COLORS.harmonicGreen,
               }}
