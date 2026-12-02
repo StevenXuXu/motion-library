@@ -7,11 +7,13 @@ node_modules/
 # OS & Editor
 .DS_Store
 
-# Build, Render & Generated Audio Directories
+# Build, Render & Generated Media / Asset Directories
 build/
 proj/*/build/
 proj/*/out/
 proj/*/public/
 proj/*/audio/
+proj/*/assets/
+proj/*/src/assets/
 proj/*/tmp-tts/
 *.log

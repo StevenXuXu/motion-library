@@ -1,0 +1,15 @@
+{
+  "name": "buffett-estate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion monochrome halftone editorial motion graphics: Warren Buffett's Estate Plan & Philanthropic Distribution",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render BuffettEstate out/buffett-estate.mp4",
+    "render:mobile": "remotion render BuffettEstateMobile out/buffett-estate-mobile.mp4",
+    "preview": "remotion render BuffettEstate out/preview --frames=245,635,1045,1470,2040,2460 --image-format=png",
+    "preview:mobile": "remotion render BuffettEstateMobile out/preview-mobile --frames=245,635,1045,1470,2040,2460 --image-format=png",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -69,6 +69,7 @@ motion-library/
 | `node_modules/` | 全仓共享依赖（含 Remotion / React / TS 及渲染二进制） | 在仓库根目录执行 `npm install` |
 | `.agents/` | 本地 Remotion Agent Skills 目录（`.agents/skills/`） | 参照根目录 `skills-lock.json` 通过 Remotion skills CLI 安装恢复 |
 | `proj/*/public/`、`proj/*/audio/` | 各视频项目的配音、背景音等大体积音频资源目录 | 运行对应项目 `scripts/` 下的音频生成脚本（如 `generate-voiceover.mjs`、`generate-audio.mjs`） |
+| `proj/*/assets/`、`proj/*/src/assets/` | 各视频项目的插图、照片等大体积图片素材目录 | 按项目素材清单在本地准备对应图片文件 |
 | `proj/*/tmp-tts/` | 语音合成过程中的临时切片目录 | 脚本运行期间自动创建并在结束后清理 |
 | `proj/*/out/`、`proj/*/build/` | Remotion 渲染产出的 MP4/PNG 及 Webpack 打包产物 | 运行对应项目的 `render` / `preview` / `build` 脚本生成 |
 
@@ -126,6 +127,7 @@ node proj/study-math/scripts/generate-audio.mjs
 | 项目目录 | 包名 | 简介 | 主 Composition |
 | --- | --- | --- | --- |
 | `proj/study-math` | `study-math` | 黎曼猜想（The Riemann Hypothesis）6 幕数学科普动效视频（含配音字幕与同步环境音） | `RiemannHypothesis` |
+| `proj/buffett-estate` | `buffett-estate` | 沃伦·巴菲特遗产分配深度解析 6 幕黑白半调版画风动效视频（含 16:9 横屏版与 9:16 手机竖屏版、权威信源清单、配音字幕与同步配乐） | `BuffettEstate` / `BuffettEstateMobile` |
 
 ---
 

@@ -13,7 +13,11 @@
     "typecheck:lib": "tsc -p tsconfig.json",
     "dev:study-math": "npm run dev --workspace=study-math",
     "build:study-math": "npm run build --workspace=study-math",
-    "render:study-math": "npm run render --workspace=study-math"
+    "render:study-math": "npm run render --workspace=study-math",
+    "dev:buffett-estate": "npm run dev --workspace=buffett-estate",
+    "build:buffett-estate": "npm run build --workspace=buffett-estate",
+    "render:buffett-estate": "npm run render --workspace=buffett-estate",
+    "render:buffett-estate:mobile": "npm run render:mobile --workspace=buffett-estate"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",
