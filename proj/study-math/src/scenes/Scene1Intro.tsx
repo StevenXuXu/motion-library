@@ -1,0 +1,255 @@
+import React from 'react';
+import {
+  AbsoluteFill,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion';
+import { COLORS, FONTS, SPRING_SMOOTH } from '../theme';
+import { MathStage } from '../components/MathStage';
+
+const RIBBON_PRIMES = [
+  2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
+  73, 79, 83, 89, 97,
+];
+
+const HERO_ZEROS = [
+  { y: 112, t: '14.135' },
+  { y: 782, t: '21.022' },
+];
+
+interface SceneProps {
+  durationInFrames?: number;
+  globalStartFrame?: number;
+  totalDurationFrames?: number;
+}
+
+export const Scene1Intro: React.FC<SceneProps> = ({
+  durationInFrames = 360,
+  globalStartFrame = 0,
+  totalDurationFrames = 1800,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const lineHeight = interpolate(frame, [0, 45], [0, 1080], {
+    extrapolateRight: 'clamp',
+  });
+
+  const badgeSpring = spring({ frame: frame - 8, fps, config: SPRING_SMOOTH });
+  const titleSpring = spring({ frame: frame - 18, fps, config: SPRING_SMOOTH });
+  const subSpring = spring({ frame: frame - 42, fps, config: SPRING_SMOOTH });
+  const questionSpring = spring({
+    frame: frame - Math.round(durationInFrames * 0.48),
+    fps,
+    config: SPRING_SMOOTH,
+  });
+
+  const ribbonShift = interpolate(frame, [0, durationInFrames], [0, -220]);
+
+  return (
+    <MathStage globalProgress={(globalStartFrame + frame) / totalDurationFrames}>
+      {/* Background luminous golden line */}
+      <svg
+        width="1920"
+        height="1080"
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      >
+        <defs>
+          <linearGradient id="goldBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={COLORS.criticalGold} stopOpacity="0" />
+            <stop offset="25%" stopColor={COLORS.criticalGold} stopOpacity="0.45" />
+            <stop offset="50%" stopColor={COLORS.criticalGold} stopOpacity="0.65" />
+            <stop offset="75%" stopColor={COLORS.criticalGold} stopOpacity="0.4" />
+            <stop offset="100%" stopColor={COLORS.criticalGold} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <rect
+          x={960 - 150}
+          y={0}
+          width={300}
+          height={1080}
+          fill="rgba(167, 139, 250, 0.05)"
+        />
+        <line
+          x1={960}
+          y1={1080 - lineHeight}
+          x2={960}
+          y2={1080}
+          stroke="url(#goldBeam)"
+          strokeWidth={3}
+        />
+        {HERO_ZEROS.map((z, idx) => {
+          const appear = spring({
+            frame: frame - (16 + idx * 10),
+            fps,
+            config: SPRING_SMOOTH,
+          });
+          const pulse = 1 + 0.22 * Math.sin((frame + idx * 14) * 0.08);
+          return (
+            <g key={z.t} opacity={appear * 0.4}>
+              <circle
+                cx={960}
+                cy={z.y}
+                r={18 * pulse}
+                fill="none"
+                stroke={COLORS.criticalGold}
+                strokeWidth={1.5}
+                opacity={0.5}
+              />
+              <circle cx={960} cy={z.y} r={5} fill={COLORS.criticalGold} />
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Main center hero */}
+      <AbsoluteFill
+        style={{
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingBottom: 170,
+        }}
+      >
+        <div
+          style={{
+            opacity: badgeSpring,
+            transform: `translateY(${(1 - badgeSpring) * 20}px)`,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '10px 28px',
+            borderRadius: 999,
+            backgroundColor: 'rgba(251, 191, 36, 0.14)',
+            border: '1px solid rgba(251, 191, 36, 0.45)',
+            marginBottom: 28,
+          }}
+        >
+          <span
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: '50%',
+              backgroundColor: COLORS.criticalGold,
+              boxShadow: `0 0 12px ${COLORS.criticalGold}`,
+            }}
+          />
+          <span
+            style={{
+              fontSize: 24,
+              fontWeight: 600,
+              color: COLORS.criticalGold,
+              letterSpacing: 2,
+            }}
+          >
+            悬赏 100 万美元的世纪难题 · 1859
+          </span>
+        </div>
+
+        <div
+          style={{
+            opacity: titleSpring,
+            transform: `scale(${0.92 + 0.08 * titleSpring}) translateY(${(1 - titleSpring) * 26}px)`,
+            fontSize: 136,
+            fontWeight: 800,
+            letterSpacing: 18,
+            paddingLeft: 18,
+            background:
+              'linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 55%, #FDE68A 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 8px 36px rgba(56, 189, 248, 0.25))',
+            lineHeight: 1.15,
+          }}
+        >
+          黎曼猜想
+        </div>
+
+        <div
+          style={{
+            opacity: subSpring,
+            transform: `translateY(${(1 - subSpring) * 18}px)`,
+            fontSize: 34,
+            color: COLORS.textSecondary,
+            letterSpacing: 3,
+            marginTop: 18,
+          }}
+        >
+          困住人类数学界 160 多年的「素数密码」
+        </div>
+
+        {/* Simple, friendly core question box */}
+        <div
+          style={{
+            opacity: questionSpring,
+            transform: `translateY(${(1 - questionSpring) * 24}px)`,
+            marginTop: 52,
+            padding: '24px 52px',
+            borderRadius: 22,
+            backgroundColor: 'rgba(10, 17, 36, 0.88)',
+            border: '1px solid rgba(56, 189, 248, 0.42)',
+            boxShadow:
+              '0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.08)',
+            fontSize: 40,
+            fontWeight: 700,
+            color: COLORS.textPrimary,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
+          <span style={{ color: COLORS.primeCyan }}>核心问题：</span>
+          <span>素数的出现，到底有没有规律？</span>
+        </div>
+      </AbsoluteFill>
+
+      {/* Scrolling prime blocks positioned cleanly above subtitle zone */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 136,
+          left: 0,
+          right: 0,
+          display: 'flex',
+          alignItems: 'center',
+          overflow: 'hidden',
+          maskImage:
+            'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)',
+          WebkitMaskImage:
+            'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            gap: 18,
+            transform: `translateX(${80 + ribbonShift}px)`,
+            opacity: interpolate(frame, [20, 50], [0, 1], {
+              extrapolateRight: 'clamp',
+            }),
+          }}
+        >
+          {RIBBON_PRIMES.map((p) => (
+            <div
+              key={p}
+              style={{
+                padding: '10px 22px',
+                borderRadius: 12,
+                backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                border: '1px solid rgba(56, 189, 248, 0.34)',
+                fontFamily: FONTS.mono,
+                fontSize: 24,
+                fontWeight: 700,
+                color: COLORS.primeCyan,
+                flexShrink: 0,
+              }}
+            >
+              {p}
+            </div>
+          ))}
+        </div>
+      </div>
+    </MathStage>
+  );
+};

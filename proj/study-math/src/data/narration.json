@@ -1,0 +1,201 @@
+{
+  "fps": 30,
+  "transitionFrames": 15,
+  "sceneDurations": {
+    "intro": 410,
+    "primes": 523,
+    "buildMap": 1281,
+    "map": 599,
+    "music": 1131,
+    "outro": 550
+  },
+  "totalDurationFrames": 4419,
+  "totalDurationSec": 147.3,
+  "voice": "zh-CN-YunxiNeural",
+  "captions": [
+    {
+      "text": "数学界有一道悬赏 100 万美元的世纪难题，叫做黎曼猜想",
+      "startMs": 450,
+      "endMs": 4791,
+      "timestampMs": 2620,
+      "confidence": 1,
+      "scene": "intro"
+    },
+    {
+      "text": "160 多年来，无数顶尖数学家都没能解开它",
+      "startMs": 5011,
+      "endMs": 8611,
+      "timestampMs": 6811,
+      "confidence": 1,
+      "scene": "intro"
+    },
+    {
+      "text": "它想回答的问题其实很简单：素数，到底有没有规律？",
+      "startMs": 8831,
+      "endMs": 13101,
+      "timestampMs": 10966,
+      "confidence": 1,
+      "scene": "intro"
+    },
+    {
+      "text": "素数是只能被 1 和自己整除的数，比如 2、3、5、7、11",
+      "startMs": 13567,
+      "endMs": 19649,
+      "timestampMs": 16608,
+      "confidence": 1,
+      "scene": "primes"
+    },
+    {
+      "text": "每个自然数都像搭积木一样，是由素数相乘唯一拼出来的",
+      "startMs": 19869,
+      "endMs": 24665,
+      "timestampMs": 22267,
+      "confidence": 1,
+      "scene": "primes"
+    },
+    {
+      "text": "但素数出现的位置忽远忽近，看起来就像随机撒豆子",
+      "startMs": 24885,
+      "endMs": 30033,
+      "timestampMs": 27459,
+      "confidence": 1,
+      "scene": "primes"
+    },
+    {
+      "text": "怎么把杂乱的素数，变成一张二维地图？黎曼想了个绝妙办法",
+      "startMs": 30550,
+      "endMs": 35955,
+      "timestampMs": 33253,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "既然每个自然数都由素数拼成，就把 1、2、3、4 全部变成箭头，打包进同一规则",
+      "startMs": 36175,
+      "endMs": 44271,
+      "timestampMs": 40223,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "每根箭头怎么造？数字越大箭头越短；首尾相连，就能算出最终落脚点",
+      "startMs": 44491,
+      "endMs": 50923,
+      "timestampMs": 47707,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "地图任选一点：横坐标越大缩得越短；纵坐标越大转得越弯，直线卷成螺旋",
+      "startMs": 51143,
+      "endMs": 59764,
+      "timestampMs": 55454,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "连完后，终点离起点有多远，就把这个「距离」涂成该坐标的亮度",
+      "startMs": 59984,
+      "endMs": 65303,
+      "timestampMs": 62644,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "每个坐标算一遍就画出了二维地图——箭头抵消绕回起点之处，就是「零点」！",
+      "startMs": 65523,
+      "endMs": 72073,
+      "timestampMs": 68798,
+      "confidence": 1,
+      "scene": "buildMap"
+    },
+    {
+      "text": "把刚才那张地图的 0 到 1 神秘地带放大，奇迹出现了",
+      "startMs": 72700,
+      "endMs": 76333,
+      "timestampMs": 74516,
+      "confidence": 1,
+      "scene": "map"
+    },
+    {
+      "text": "沿 0.5 中轴线往上扫，右边是箭头终点的轨迹——每穿过中心 0，就亮起一颗零点",
+      "startMs": 76553,
+      "endMs": 83875,
+      "timestampMs": 80214,
+      "confidence": 1,
+      "scene": "map"
+    },
+    {
+      "text": "黎曼大胆猜测：所有神秘零点，全排在 0.5 这条金色中轴线上，一个不偏！",
+      "startMs": 84095,
+      "endMs": 91546,
+      "timestampMs": 87821,
+      "confidence": 1,
+      "scene": "map"
+    },
+    {
+      "text": "为什么要找这些零点？看蓝色阶梯：每遇到一个素数，它就往上跳一级",
+      "startMs": 92167,
+      "endMs": 97982,
+      "timestampMs": 95074,
+      "confidence": 1,
+      "scene": "music"
+    },
+    {
+      "text": "紫色虚线只是平滑的大致趋势，走向接近，却画不出陡峭的台阶起伏",
+      "startMs": 98202,
+      "endMs": 103863,
+      "timestampMs": 101032,
+      "confidence": 1,
+      "scene": "music"
+    },
+    {
+      "text": "通过数学反演，每个零点都对应修正波浪：纵坐标越高波越密，横坐标越大波越高",
+      "startMs": 104083,
+      "endMs": 112533,
+      "timestampMs": 108308,
+      "confidence": 1,
+      "scene": "music"
+    },
+    {
+      "text": "零点全排在 0.5 金线上，意味着所有波浪振幅都被锁到最小，不会冒出失控巨浪",
+      "startMs": 112753,
+      "endMs": 120019,
+      "timestampMs": 116386,
+      "confidence": 1,
+      "scene": "music"
+    },
+    {
+      "text": "把波浪逐层叠到趋势线上：多出压平、缺少补齐，曲线竟精准贴合每个素数台阶！",
+      "startMs": 120239,
+      "endMs": 128715,
+      "timestampMs": 124477,
+      "confidence": 1,
+      "scene": "music"
+    },
+    {
+      "text": "如今超级计算机已验算 10 万亿个零点，全都乖乖排在这条金线上",
+      "startMs": 129367,
+      "endMs": 135084,
+      "timestampMs": 132226,
+      "confidence": 1,
+      "scene": "outro"
+    },
+    {
+      "text": "但数学讲究绝对严密，验算再多也不算最终证明",
+      "startMs": 135304,
+      "endMs": 139514,
+      "timestampMs": 137409,
+      "confidence": 1,
+      "scene": "outro"
+    },
+    {
+      "text": "一旦黎曼猜想被彻底证明，素数的终极秩序就会揭晓，上千条定理也将随之落地",
+      "startMs": 139734,
+      "endMs": 146379,
+      "timestampMs": 143056,
+      "confidence": 1,
+      "scene": "outro"
+    }
+  ]
+}

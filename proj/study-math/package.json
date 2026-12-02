@@ -1,0 +1,14 @@
+{
+  "name": "study-math",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion mathematical motion graphics: The Riemann Hypothesis",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render RiemannHypothesis out/riemann-hypothesis.mp4",
+    "preview": "remotion render RiemannHypothesis out/preview --frames=1168,1377,1586,1806 --image-format=png",
+    "upgrade": "remotion upgrade",
+    "typecheck": "tsc --noEmit"
+  }
+}

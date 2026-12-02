@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Local Agent Skills (tracked via skills-lock.json)
+.agents/
+
+# OS & Editor
+.DS_Store
+
+# Build, Render & Generated Audio Directories
+build/
+proj/*/build/
+proj/*/out/
+proj/*/public/
+proj/*/audio/
+proj/*/tmp-tts/
+*.log

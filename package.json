@@ -1,0 +1,30 @@
+{
+  "name": "@vibe-motion/motion-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable Remotion motion graphics library and video projects monorepo.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "workspaces": [
+    "proj/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "typecheck:lib": "tsc -p tsconfig.json",
+    "dev:study-math": "npm run dev --workspace=study-math",
+    "build:study-math": "npm run build --workspace=study-math",
+    "render:study-math": "npm run render --workspace=study-math"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.290",
+    "@remotion/transitions": "^4.0.290",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/web": "^0.0.166",
+    "typescript": "^5.8.2"
+  }
+}
