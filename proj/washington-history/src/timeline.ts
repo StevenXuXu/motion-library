@@ -1,0 +1,108 @@
+export const FPS = 30;
+export const TOTAL_FRAMES = 1920;
+export const SHOTS = {
+  intro: {from: 0, duration: 180},
+  capitol: {from: 180, duration: 360},
+  monument: {from: 540, duration: 390},
+  whitehouse: {from: 930, duration: 390},
+  lincoln: {from: 1320, duration: 390},
+  outro: {from: 1710, duration: 210},
+} as const;
+
+export const LANDMARKS = [
+  {
+    id: 'capitol',
+    title: '国会大厦',
+    english: 'UNITED STATES CAPITOL',
+    lon: -77.00905,
+    lat: 38.88994,
+    height: 90,
+    year: '1793',
+    event: '一座共和国的议事厅',
+    facts: ['1793 年，华盛顿为其奠基。', '1800 年，国会迁入。'],
+    secondary: '1800 / 国会迁入',
+    source: 'U.S. SENATE',
+    ...SHOTS.capitol,
+  },
+  {
+    id: 'monument',
+    title: '华盛顿纪念碑',
+    english: 'WASHINGTON MONUMENT',
+    lon: -77.03528,
+    lat: 38.88948,
+    height: 169,
+    year: '1884',
+    event: '献给开国总统的方尖碑',
+    facts: ['1884 年，纪念碑完工。', '1885 年，举行落成典礼。'],
+    secondary: '1885 / 落成典礼',
+    source: 'NATIONAL PARK SERVICE',
+    ...SHOTS.monument,
+  },
+  {
+    id: 'whitehouse',
+    title: '白宫',
+    english: 'THE WHITE HOUSE',
+    lon: -77.03655,
+    lat: 38.89768,
+    height: 33,
+    year: '1800',
+    event: '总统官邸的两百年记忆',
+    facts: ['1800 年，亚当斯首次入住。', '1814 年遭焚烧，随后重建。'],
+    secondary: '1814 / 火灾与重建',
+    source: 'NPS · WHITE HOUSE HISTORICAL ASSOCIATION',
+    ...SHOTS.whitehouse,
+  },
+  {
+    id: 'lincoln',
+    title: '林肯纪念堂',
+    english: 'LINCOLN MEMORIAL',
+    lon: -77.05018,
+    lat: 38.88927,
+    height: 43,
+    year: '1922',
+    event: '从纪念林肯，到追求平等',
+    facts: ['1922 年，纪念堂落成。', '1963 年，马丁·路德·金在此演讲。'],
+    secondary: '1963 / 民权运动的回声',
+    source: 'NATIONAL PARK SERVICE',
+    ...SHOTS.lincoln,
+  },
+] as const;
+
+export const NARRATION = [
+  {
+    id: 'intro',
+    from: 30,
+    duration: 132,
+    text: '沿着华盛顿的地标，读懂一座首都的记忆。',
+  },
+  {
+    id: 'capitol',
+    from: SHOTS.capitol.from + 96,
+    duration: 250,
+    text: '国会大厦。一七九三年，华盛顿为它奠基。一八零零年，国会迁入这座尚未完工的建筑。',
+  },
+  {
+    id: 'monument',
+    from: SHOTS.monument.from + 96,
+    duration: 280,
+    text: '华盛顿纪念碑，献给美国首任总统。它于一八八四年完工，次年举行落成典礼。',
+  },
+  {
+    id: 'whitehouse',
+    from: SHOTS.whitehouse.from + 96,
+    duration: 280,
+    text: '白宫。一八零零年，亚当斯成为首位入住的总统。一八一四年，建筑遭英军纵火，随后重建。',
+  },
+  {
+    id: 'lincoln',
+    from: SHOTS.lincoln.from + 96,
+    duration: 280,
+    text: '林肯纪念堂，一九二二年落成。一九六三年，马丁·路德·金在这里发表《我有一个梦想》演讲。',
+  },
+  {
+    id: 'outro',
+    from: SHOTS.outro.from + 95,
+    duration: 108,
+    text: '历史，仍在这座城市中回响。',
+  },
+] as const;

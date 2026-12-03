@@ -1,0 +1,31 @@
+{
+  "name": "washington-history",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A geographic 3D documentary tour of Washington, D.C.",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "predev": "node scripts/prepare-audio.mjs && node scripts/prepare-bgm.mjs",
+    "dev": "remotion studio --port=3022",
+    "prepare:map": "node scripts/prepare-map.mjs",
+    "prepare:audio": "node scripts/prepare-audio.mjs && node scripts/prepare-bgm.mjs",
+    "prepare:bgm": "node scripts/prepare-bgm.mjs",
+    "prebuild": "node scripts/prepare-audio.mjs && node scripts/prepare-bgm.mjs",
+    "build": "remotion bundle",
+    "prerender": "node scripts/prepare-audio.mjs && node scripts/prepare-bgm.mjs",
+    "render": "remotion render WashingtonHistory out/washington-history.mp4 --gl=angle --concurrency=2",
+    "render:nobgm": "remotion render WashingtonHistory out/washington-history-nobgm.mp4 --gl=angle --concurrency=2 --props='{\"bgm\":false}'",
+    "render:cover": "remotion still WashingtonHistoryCover out/washington-history-cover.png --gl=angle",
+    "render:portrait": "node scripts/render-portrait.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "python3 -m unittest discover -s scripts -p 'test_*.py'"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
+  }
+}
