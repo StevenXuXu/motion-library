@@ -18,11 +18,16 @@
     "dev:buffett-estate": "npm run dev --workspace=buffett-estate",
     "build:buffett-estate": "npm run build --workspace=buffett-estate",
     "render:buffett-estate": "npm run render --workspace=buffett-estate",
-    "render:buffett-estate:mobile": "npm run render:mobile --workspace=buffett-estate"
+    "render:buffett-estate:mobile": "npm run render:mobile --workspace=buffett-estate",
+    "dev:washington-history": "npm run dev --workspace=washington-history",
+    "build:washington-history": "npm run build --workspace=washington-history",
+    "render:washington-history": "npm run render --workspace=washington-history"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",
+    "@remotion/media": "4.0.548",
     "@remotion/renderer": "^4.0.290",
+    "@remotion/three": "4.0.548",
     "@remotion/transitions": "^4.0.290",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

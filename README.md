@@ -132,6 +132,7 @@ node proj/study-math/scripts/generate-audio.mjs
 | --- | --- | --- | --- |
 | `proj/study-math` | `study-math` | 黎曼猜想（The Riemann Hypothesis）6 幕数学科普动效视频（含配音字幕与同步环境音） | `RiemannHypothesis` |
 | `proj/buffett-estate` | `buffett-estate` | 沃伦·巴菲特遗产分配深度解析 6 幕黑白半调版画风动效视频（含 16:9 横屏版与 9:16 手机竖屏版、权威信源清单、配音字幕与同步配乐） | `BuffettEstate` / `BuffettEstateMobile` |
+| `proj/washington-history` | `washington-history` | 华盛顿特区历史地图巡游：真实地理底图、四座 3D 地标、中文历史简介与配音，64 秒 | `WashingtonHistory` |
 
 ---
 
