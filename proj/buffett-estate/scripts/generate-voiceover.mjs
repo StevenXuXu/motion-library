@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import {createTtsClient} from '../../../scripts/tts/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -11,7 +12,7 @@ const DATA_DIR = path.join(ROOT, 'src/data');
 
 const FPS = 30;
 const TRANSITION_FRAMES = 12; // 0.4s crisp editorial cut/wipe
-const VOICE = 'zh-CN-YunxiNeural';
+const tts = createTtsClient();
 const RATE = '+22%';
 
 /**
@@ -166,48 +167,17 @@ function probeDurationSec(filePath) {
   return parseFloat(out);
 }
 
-function synthesizeLine(text, outMp3) {
-  const rawMp3 = outMp3.replace(/\.mp3$/, '.raw.mp3');
-  let lastErr;
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    try {
-      execFileSync(
-        'uvx',
-        [
-          '--from',
-          'edge-tts',
-          'edge-tts',
-          '--voice',
-          VOICE,
-          '--rate',
-          RATE,
-          '--text',
-          text,
-          '--write-media',
-          rawMp3,
-        ],
-        { stdio: 'pipe' },
-      );
-      lastErr = null;
-      break;
-    } catch (err) {
-      lastErr = err;
-      console.warn(`  Retry ${attempt}/4 for TTS...`);
-      const endWait = Date.now() + 1200 * attempt;
-      while (Date.now() < endWait) {
-        // brief backoff
-      }
-    }
-  }
-  if (lastErr) throw lastErr;
+async function synthesizeLine(text, outMp3) {
+  const rawWav = outMp3.replace(/\.mp3$/, '.raw.wav');
+  await tts.synthesizeToFile(text, rawWav);
   execFileSync(
     'ffmpeg',
     [
       '-y',
       '-i',
-      rawMp3,
+      rawWav,
       '-af',
-      'silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse',
+      `silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,atempo=${1 + parseFloat(RATE) / 100}`,
       '-ar',
       '44100',
       '-ac',
@@ -218,7 +188,7 @@ function synthesizeLine(text, outMp3) {
     ],
     { stdio: 'pipe' },
   );
-  fs.unlinkSync(rawMp3);
+  fs.unlinkSync(rawWav);
   return probeDurationSec(outMp3);
 }
 
@@ -242,7 +212,7 @@ for (let sIdx = 0; sIdx < SCENES.length; sIdx++) {
       `line_${String(lineCounter).padStart(2, '0')}.mp3`,
     );
     console.log(`[TTS ${lineCounter}] (${scene.id}) ${line.subtitle}`);
-    const durSec = synthesizeLine(line.spoken, clipFile);
+    const durSec = await synthesizeLine(line.spoken, clipFile);
 
     const absStartSec = sceneStartSec + localSec;
     const absEndSec = absStartSec + durSec;
@@ -322,7 +292,9 @@ const narrationJson = {
   sceneDurations,
   totalDurationFrames,
   totalDurationSec: Number(totalDurationSec.toFixed(3)),
-  voice: VOICE,
+  provider: 'qwen-tts',
+  model: tts.config.model,
+  voice: tts.config.voice,
   rate: RATE,
   captions,
 };

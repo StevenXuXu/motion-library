@@ -8,7 +8,12 @@
   "workspaces": [
     "proj/*"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "tts": "node scripts/tts/cli.mjs",
+    "test:tts": "node --test scripts/tts/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
     "typecheck:lib": "tsc -p tsconfig.json",
     "browser:ensure": "node scripts/ensure-browser.mjs",

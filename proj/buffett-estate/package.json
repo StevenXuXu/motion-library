@@ -10,6 +10,7 @@
     "render:mobile": "remotion render BuffettEstateMobile out/buffett-estate-mobile.mp4",
     "preview": "remotion render BuffettEstate out/preview --frames=245,635,1045,1470,2040,2460 --image-format=png",
     "preview:mobile": "remotion render BuffettEstateMobile out/preview-mobile --frames=245,635,1045,1470,2040,2460 --image-format=png",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:voiceover": "node scripts/generate-voiceover.mjs"
   }
 }

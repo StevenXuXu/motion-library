@@ -1,6 +1,11 @@
 # Dependencies
 node_modules/
 
+# Local secrets (keep only empty configuration templates in Git)
+.env
+.env.*
+!.env.*.example
+
 # Local Agent Skills (tracked via skills-lock.json)
 .agents/
 
