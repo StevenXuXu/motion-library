@@ -18,6 +18,9 @@ motion-library/
 ├── tsconfig.json                     # 公共动效库 TS 配置
 ├── remotion.shared.ts                # 共享浏览器、按项目分隔的根目录编译缓存与公共库别名
 ├── scripts/ensure-browser.mjs        # 自动安装/定位根目录的 Remotion 渲染浏览器
+├── scripts/tts/                      # Node.js 共享 TTS 模块、命令行入口与测试
+├── .env.tts.example                  # 可提交的 TTS 配置模板
+├── .env.tts                          # [Git 忽略] 本机 TTS 密钥与默认参数
 ├── .gitignore                        # 忽略 node_modules、.agents/、各项目构建/渲染/音频资源目录
 ├── .agents/skills/                   # [Git 忽略] 通用 Remotion Agent Skills（本地环境目录，清单见 skills-lock.json）
 ├── skills-lock.json                  # Remotion Agent Skills 锁文件（用于恢复 .agents/skills/）
@@ -72,6 +75,7 @@ motion-library/
 | `node_modules/.remotion/` | 全仓共享的渲染浏览器 | 首次加载视频项目配置时自动下载；也可在根目录执行 `npm run browser:ensure` |
 | `node_modules/.cache/webpack/<project>/` | 按项目分隔的编译缓存，保留 Remotion 的环境、版本和配置哈希隔离 | 构建或启动 Studio 时自动生成 |
 | `.agents/` | 本地 Remotion Agent Skills 目录（`.agents/skills/`） | 参照根目录 `skills-lock.json` 通过 Remotion skills CLI 安装恢复 |
+| `.env.tts` | 本机百炼 API Key、模型、音色及接口配置 | 复制 `.env.tts.example` 并填写密钥 |
 | `proj/*/public/`、`proj/*/audio/` | 各视频项目的配音、背景音等大体积音频资源目录 | 运行对应项目 `scripts/` 下的音频生成脚本（如 `generate-voiceover.mjs`、`generate-audio.mjs`） |
 | `proj/*/assets/`、`proj/*/src/assets/` | 各视频项目的插图、照片等大体积图片素材目录 | 按项目素材清单在本地准备对应图片文件 |
 | `proj/*/tmp-tts/` | 语音合成过程中的临时切片目录 | 脚本运行期间自动创建并在结束后清理 |
@@ -119,10 +123,75 @@ npm run render:study-math
 # 渲染关键帧 PNG 预览
 npm run preview -w study-math
 
-# 重新生成配音与同步背景音（需本地已安装 ffmpeg / ffprobe / uvx）
+# 重新生成配音与同步背景音（需配置 .env.tts，并安装 ffmpeg / ffprobe）
 node proj/study-math/scripts/generate-voiceover.mjs
 node proj/study-math/scripts/generate-audio.mjs
 ```
+
+---
+
+## 统一 TTS 模块（Qwen-TTS HTTP API）
+
+**后续所有项目的 TTS 配音统一使用 `scripts/tts/index.mjs`，不要各自直连供应商或另加 Edge TTS / 系统语音实现。** 现有 `study-math` 和 `buffett-estate` 的配音脚本已迁移到该模块。
+
+需要 **Node.js 22+**。模块使用内置 `fetch` 和环境变量解析，无额外 SDK 依赖；它仅供 Node.js 生成脚本使用，不要在 Remotion/React 浏览器组件或 `src/index.ts` 中导入，以免把服务端配置带入前端。
+
+### 配置
+
+在根目录创建本机配置（文件已存在时直接编辑，避免覆盖）：
+
+```bash
+cp -n .env.tts.example .env.tts
+```
+
+在 `.env.tts` 中填写 `DASHSCOPE_API_KEY`；该文件已被 Git 忽略，模板不含密钥，可以提交。
+
+| 变量 | 默认值 / 用途 |
+| --- | --- |
+| `DASHSCOPE_API_KEY` | 必填，阿里云百炼 API Key |
+| `QWEN_TTS_ENDPOINT` | 北京地域的完整 HTTP API URL，见模板；其他地域须替换为匹配的地址与 Key |
+| `QWEN_TTS_MODEL` | `qwen3-tts-flash` |
+| `QWEN_TTS_VOICE` | `Cherry` |
+| `QWEN_TTS_LANGUAGE` | `Chinese`，也支持 `English`、`Auto` 等官方语种值 |
+| `QWEN_TTS_TIMEOUT_MS` | `120000`，每次合成/音频下载请求的超时毫秒数 |
+
+模块始终定位根目录 `.env.tts`，从项目子目录执行也能加载；同名进程环境变量优先。密钥获取与地域说明见 [百炼 API Key 文档](https://help.aliyun.com/zh/model-studio/get-api-key)，请求参数见 [Qwen-TTS HTTP API 官方文档](https://help.aliyun.com/zh/model-studio/qwen-tts-api)。
+
+### 命令行生成
+
+```bash
+# 输出到项目已忽略的 public/ 目录
+npm run tts -- --text "你好，欢迎观看本期视频。" --out proj/study-math/public/demo.wav
+
+# 读取 UTF-8 文本文件；可按次覆盖音色、语种
+npm run tts -- --text-file narration.txt --out proj/study-math/public/demo.wav --voice Cherry --language Chinese
+
+# 重建现有项目配音（同时按新音频时长更新 narration.json 的字幕与时间轴）
+npm run generate:voiceover -w study-math
+npm run generate:voiceover -w buffett-estate
+
+# 离线测试：本地 HTTP 模拟服务，不需要真实密钥，也不消耗额度
+npm run test:tts
+```
+
+### 新项目复用
+
+在 `proj/<project>/scripts/` 下使用：
+
+```js
+import {createTtsClient} from '../../../scripts/tts/index.mjs';
+import {fileURLToPath} from 'node:url';
+
+const tts = createTtsClient();
+await tts.synthesizeToFile('本段旁白。', fileURLToPath(new URL('../public/narration.wav', import.meta.url)));
+
+// 需要自行处理音频时：返回 Buffer 及 requestId、audioId、usage 等元数据
+const {audio, requestId} = await tts.synthesize('下一段旁白。', {voice: 'Cherry', language: 'Chinese'});
+```
+
+每次输入最多 **600 字符**，长旁白应按句分段调用。模块采用非流式 HTTP 合成，并立即下载完整 WAV，避免依赖 24 小时后过期的临时 URL；文件写入成功后才替换目标文件。需要 MP3 或调整语速时在项目脚本中用 ffmpeg 后处理。现有脚本保留原来的停顿、去静音和语速倍率，使用新音频实际时长重新计算字幕；重新生成配音后应同步重建背景音并重新渲染视频。已有音频不会自动重新生成。
+
+缺少密钥或配置无效时会在请求前报错；网络、HTTP 和业务错误会中止生成。模块不自动重试付费合成请求，失败后请检查配置/额度再手动重跑。
 
 ---
 

@@ -10,6 +10,7 @@
     "render:mobile": "remotion render RiemannHypothesisMobile out/riemann-hypothesis-mobile.mp4",
     "preview": "remotion render RiemannHypothesis out/preview --frames=1168,1377,1586,1806 --image-format=png",
     "upgrade": "remotion upgrade",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:voiceover": "node scripts/generate-voiceover.mjs"
   }
 }
