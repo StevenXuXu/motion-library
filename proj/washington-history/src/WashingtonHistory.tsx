@@ -1,18 +1,28 @@
 import {Audio} from '@remotion/media';
-import {AbsoluteFill, Sequence, Track, staticFile} from 'remotion';
+import {AbsoluteFill, Sequence, Track, staticFile, useVideoConfig} from 'remotion';
 import {MapScene} from './MapScene';
+import {BGM_VOLUME} from './music';
 import {AtlasOverlay, HistoryCard, IntroTitle, OutroTitle} from './Overlays';
-import {NARRATION, SHOTS} from './timeline';
+import {NARRATION, SHOTS, TOTAL_FRAMES} from './timeline';
+import {PortraitAtlasOverlay, PortraitIntroTitle, PortraitMapMatte, PortraitOutroTitle} from './PortraitOverlays';
 
 export const WashingtonHistory = ({
   narration = true,
+  bgm = true,
 }: {
   narration?: boolean;
-}) => (
+  bgm?: boolean;
+}) => {
+  const {width, height} = useVideoConfig();
+  const portrait = height > width;
+  return (
   <AbsoluteFill style={{background: '#eee9dd'}}>
-    <Sequence name="地理底图与连续 3D 相机" durationInFrames={1920}>
-      <MapScene />
+    <Sequence name="地理底图与连续 3D 相机" durationInFrames={TOTAL_FRAMES}
+      width={portrait ? 1080 : width} height={portrait ? 1080 : height}
+      style={portrait ? {top: 340} : undefined}>
+      <MapScene bgm={bgm} portrait={portrait} />
     </Sequence>
+    {portrait && <PortraitMapMatte />}
     <Track name="地标历史简介">
       <HistoryCard
         name="国会大厦 · 历史简介"
@@ -81,19 +91,30 @@ export const WashingtonHistory = ({
         from={SHOTS.intro.from}
         durationInFrames={SHOTS.intro.duration}
       >
-        <IntroTitle />
+        {portrait ? <PortraitIntroTitle /> : <IntroTitle />}
       </Sequence>
       <Sequence
         name="全景收尾标题"
         from={SHOTS.outro.from}
         durationInFrames={SHOTS.outro.duration}
       >
-        <OutroTitle />
+        {portrait ? <PortraitOutroTitle /> : <OutroTitle />}
       </Sequence>
     </Track>
-    <Sequence name="地图标识与路线进度" durationInFrames={1920}>
-      <AtlasOverlay />
+    <Sequence name="地图标识与路线进度" durationInFrames={TOTAL_FRAMES}>
+      {portrait ? <PortraitAtlasOverlay bgm={bgm} /> : <AtlasOverlay bgm={bgm} />}
     </Sequence>
+    {bgm && (
+      <Track name="背景音乐">
+        <Audio
+          name="D大调室内乐配乐"
+          from={0}
+          durationInFrames={TOTAL_FRAMES}
+          src={staticFile('audio/bgm.m4a')}
+          volume={BGM_VOLUME}
+        />
+      </Track>
+    )}
     {narration && (
       <Track name="中文解说">
         {NARRATION.map((voice) => (
@@ -109,4 +130,5 @@ export const WashingtonHistory = ({
       </Track>
     )}
   </AbsoluteFill>
-);
+  );
+};

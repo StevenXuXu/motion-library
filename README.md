@@ -132,7 +132,7 @@ node proj/study-math/scripts/generate-audio.mjs
 
 ## 统一 TTS 模块（Qwen-TTS HTTP API）
 
-**后续所有项目的 TTS 配音统一使用 `scripts/tts/index.mjs`，不要各自直连供应商或另加 Edge TTS / 系统语音实现。** 现有 `study-math` 和 `buffett-estate` 的配音脚本已迁移到该模块。
+**后续所有项目的 TTS 配音统一使用 `scripts/tts/index.mjs`，不要各自直连供应商或另加 Edge TTS / 系统语音实现。** 现有 `study-math`、`buffett-estate` 和 `washington-history` 的配音脚本已迁移到该模块。
 
 需要 **Node.js 22+**。模块使用内置 `fetch` 和环境变量解析，无额外 SDK 依赖；它仅供 Node.js 生成脚本使用，不要在 Remotion/React 浏览器组件或 `src/index.ts` 中导入，以免把服务端配置带入前端。
 
@@ -169,6 +169,7 @@ npm run tts -- --text-file narration.txt --out proj/study-math/public/demo.wav -
 # 重建现有项目配音（同时按新音频时长更新 narration.json 的字幕与时间轴）
 npm run generate:voiceover -w study-math
 npm run generate:voiceover -w buffett-estate
+npm run prepare:audio -w washington-history
 
 # 离线测试：本地 HTTP 模拟服务，不需要真实密钥，也不消耗额度
 npm run test:tts

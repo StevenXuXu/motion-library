@@ -1,4 +1,5 @@
 import {MapScene} from './MapScene';
+import {BGM_VOLUME} from './music';
 import {AtlasOverlay, HistoryCard, IntroTitle, OutroTitle} from './Overlays';
 import {WashingtonHistory} from './WashingtonHistory';
 import {FPS, LANDMARKS, NARRATION, SHOTS, TOTAL_FRAMES} from './timeline';
@@ -94,6 +95,14 @@ export const WORKBENCH = {
       from: 0,
       duration: TOTAL_FRAMES,
       component: AtlasOverlay,
+    },
+  ],
+  bgm: [
+    {
+      from: 0,
+      duration: TOTAL_FRAMES,
+      src: 'audio/bgm.m4a',
+      volume: BGM_VOLUME,
     },
   ],
   sfx: NARRATION.map((n) => ({

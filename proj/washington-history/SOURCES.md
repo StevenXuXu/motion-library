@@ -13,4 +13,6 @@
 
 四座主要地标为项目内原创程序化建筑模型，突出辨识性特征，不是下载的摄影测量模型。白宫仅表达经典主楼与柱廊，不表达近期施工状态。地图不是历史年代复原。道路及水体为公开地理数据的艺术化展示；数据条款见 [DC Open Data Terms](https://opendata.dc.gov/pages/terms-and-conditions)。
 
-配音：macOS 系统 Tingting 中文语音，文本与时间表见 `src/timeline.ts`，生成脚本见 `scripts/prepare-audio.mjs`。无第三方 BGM、无音效素材。
+配音：通过仓库共享模块 `scripts/tts/index.mjs` 调用 Qwen-TTS HTTP API，模型、音色与语种取自根目录 `.env.tts`。文本与时间表见 `src/timeline.ts`，生成脚本见 `scripts/prepare-audio.mjs`，每段实际生成参数与时长记录在本地 `public/audio/manifest.json`。
+
+背景音乐：原创 D 大调 60 BPM 室内乐纪录片配乐，由项目脚本 `scripts/prepare-bgm.mjs` 与 `scripts/render-score.swift` 调用 macOS 系统内置 CoreAudio `gs_instruments.dls` 离线合成并做旁白自动闪避混音，输出 `public/audio/bgm.m4a`、`public/audio/bgm-manifest.json` 及逐帧联动包络 `src/data/bgm-envelope.json`；无外部第三方版权音频依赖。

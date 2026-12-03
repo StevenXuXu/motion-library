@@ -97,7 +97,7 @@ export const NARRATION = [
     id: 'lincoln',
     from: SHOTS.lincoln.from + 96,
     duration: 280,
-    text: '林肯纪念堂，一九二二年落成。一九六三年，马丁·路德·金在这里发表，我有一个梦想，演讲。',
+    text: '林肯纪念堂，一九二二年落成。一九六三年，马丁·路德·金在这里发表《我有一个梦想》演讲。',
   },
   {
     id: 'outro',

@@ -4,6 +4,7 @@ import {useThree} from '@react-three/fiber';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {
   BufferGeometry,
+  Color,
   CylinderGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -15,6 +16,7 @@ import {
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import mapData from './data/map.json';
 import {cameraPose, clamp, setCamera, toWorld} from './geography';
+import {arrivalRippleProgress, sampleMusic} from './music';
 import {LANDMARKS} from './timeline';
 import {LandmarkModels} from './LandmarkModels';
 
@@ -78,7 +80,7 @@ const roadGeometry = (points: number[][], width: number, y: number) => {
   g.computeVertexNormals();
   return g;
 };
-const buildGeography = () => {
+export const buildGeography = () => {
   const batches: Record<string, BufferGeometry[]> = {
     water: [],
     park: [],
@@ -142,15 +144,15 @@ const buildGeography = () => {
   );
 };
 
-const CameraRig = ({frame}: {frame: number}) => {
-  const {camera} = useThree();
+const CameraRig = ({frame, portrait}: {frame: number; portrait: boolean}) => {
+  const {camera, size} = useThree();
   useLayoutEffect(() => {
-    setCamera(camera as PerspectiveCamera, frame);
-  }, [camera, frame]);
+    setCamera(camera as PerspectiveCamera, frame, size.width / size.height, portrait);
+  }, [camera, frame, portrait, size.width, size.height]);
   return null;
 };
 
-const Trees = () => {
+export const Trees = () => {
   const geometries = useMemo(() => {
     const crowns: BufferGeometry[] = [];
     const trunks: BufferGeometry[] = [];
@@ -193,11 +195,15 @@ const Trees = () => {
   );
 };
 
-const Route = ({frame}: {frame: number}) => {
+const ROUTE_BASE_COLOR = new Color('#b2803e');
+const ROUTE_SWELL_COLOR = new Color('#d2a45c');
+
+const Route = ({frame, bgm = true}: {frame: number; bgm?: boolean}) => {
   const vertices = useMemo(
     () => LANDMARKS.map((l) => toWorld(l.lon, l.lat)),
     [],
   );
+  const music = sampleMusic(frame, bgm);
   let progress = 0;
   for (let i = 1; i < LANDMARKS.length; i++)
     progress += clamp((frame - LANDMARKS[i].from) / 90);
@@ -250,48 +256,108 @@ const Route = ({frame}: {frame: number}) => {
     return mergeGeometries(g)!;
   }, [vertices]);
   const reveal = clamp(frame / 90);
+  const routeColor = useMemo(() => {
+    const c = ROUTE_BASE_COLOR.clone();
+    const glow = clamp(music.transitLift * 0.55 + music.shimmer * 0.3);
+    c.lerp(ROUTE_SWELL_COLOR, glow);
+    return `#${c.getHexString()}`;
+  }, [music.shimmer, music.transitLift]);
+  const activeIdx = LANDMARKS.findIndex(
+    (l) => frame >= l.from + 70 && frame < l.from + l.duration,
+  );
   return (
     <group>
       <mesh geometry={guide}>
         <meshBasicMaterial
           color="#b08b52"
           transparent
-          opacity={0.4 * reveal}
+          opacity={(0.4 + 0.12 * music.energy) * reveal}
           depthWrite={false}
         />
       </mesh>
       {traveled && (
         <mesh geometry={traveled}>
-          <meshBasicMaterial color="#b2803e" />
+          <meshBasicMaterial color={routeColor} />
         </mesh>
       )}
       {LANDMARKS.map((l, i) => {
         const [x, z] = vertices[i];
+        const baseInner = i === 1 ? 36 : 60;
+        const baseOuter = i === 1 ? 39 : 63;
+        const isCurrent = activeIdx === i;
+        const breatheScale = isCurrent
+          ? 1 + music.beatPulse * 0.032 + music.bass * 0.018
+          : 1 + music.energy * 0.01;
+        const ringOpacity =
+          (isCurrent ? 0.68 + 0.24 * music.energy : 0.62 + 0.08 * music.energy) *
+          reveal;
+        const ripple1 = arrivalRippleProgress(frame, i, bgm, 58);
+        const ripple2 = arrivalRippleProgress(frame - 10, i, bgm, 54);
         return (
-          <mesh
-            key={l.id}
-            rotation={[-Math.PI / 2, 0, 0]}
-            position={[x, 2.5, z]}
-          >
-            <ringGeometry args={[i === 1 ? 36 : 60, i === 1 ? 39 : 63, 72]} />
-            <meshBasicMaterial
-              color="#b2803e"
-              transparent
-              opacity={0.65 * reveal}
-              depthWrite={false}
-            />
-          </mesh>
+          <group key={l.id} position={[x, 2.5, z]}>
+            <mesh
+              rotation={[-Math.PI / 2, 0, 0]}
+              scale={[breatheScale, breatheScale, 1]}
+            >
+              <ringGeometry args={[baseInner, baseOuter, 72]} />
+              <meshBasicMaterial
+                color={isCurrent ? routeColor : '#b2803e'}
+                transparent
+                opacity={ringOpacity}
+                depthWrite={false}
+              />
+            </mesh>
+            {ripple1 !== null && (
+              <mesh
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[0, 0.2, 0]}
+                scale={[
+                  1 + (1 - Math.pow(1 - ripple1, 3)) * 0.95,
+                  1 + (1 - Math.pow(1 - ripple1, 3)) * 0.95,
+                  1,
+                ]}
+              >
+                <ringGeometry args={[baseInner, baseInner + 2.4, 72]} />
+                <meshBasicMaterial
+                  color="#c99a52"
+                  transparent
+                  opacity={Math.pow(1 - ripple1, 1.8) * 0.72}
+                  depthWrite={false}
+                />
+              </mesh>
+            )}
+            {ripple2 !== null && (
+              <mesh
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[0, 0.35, 0]}
+                scale={[
+                  1 + (1 - Math.pow(1 - ripple2, 3)) * 0.62,
+                  1 + (1 - Math.pow(1 - ripple2, 3)) * 0.62,
+                  1,
+                ]}
+              >
+                <ringGeometry args={[baseInner, baseInner + 1.8, 72]} />
+                <meshBasicMaterial
+                  color="#dfc185"
+                  transparent
+                  opacity={Math.pow(1 - ripple2, 2.0) * 0.5}
+                  depthWrite={false}
+                />
+              </mesh>
+            )}
+          </group>
         );
       })}
     </group>
   );
 };
 
-export const MapScene = () => {
+export const MapScene = ({bgm = true, portrait = false}: {bgm?: boolean; portrait?: boolean}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const geometry = useMemo(buildGeography, []);
   const pose = cameraPose(frame);
+  const music = sampleMusic(frame, bgm);
   return (
     <ThreeCanvas
       width={width}
@@ -302,11 +368,11 @@ export const MapScene = () => {
     >
       <color attach="background" args={['#eee9dd']} />
       <fog attach="fog" args={['#eee9dd', 6500, 12500]} />
-      <ambientLight intensity={0.65} />
-      <hemisphereLight args={['#fff9ed', '#c5c7bb', 1.3]} />
+      <ambientLight intensity={0.65 + 0.04 * music.energy} />
+      <hemisphereLight args={['#fff9ed', '#c5c7bb', 1.3 + 0.06 * music.energy]} />
       <directionalLight
         position={[pose.x - 700, 1400, pose.z + 500]}
-        intensity={2.1}
+        intensity={2.1 + 0.08 * music.transitLift}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-1200}
@@ -317,7 +383,7 @@ export const MapScene = () => {
         shadow-bias={-0.0003}
         target-position={[pose.x, 0, pose.z]}
       />
-      <CameraRig frame={frame} />
+      <CameraRig frame={frame} portrait={portrait} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[22000, 22000]} />
         <meshStandardMaterial color="#e7e3d7" roughness={1} />
@@ -347,7 +413,7 @@ export const MapScene = () => {
         </mesh>
       )}
       <Trees />
-      <Route frame={frame} />
+      <Route frame={frame} bgm={bgm} />
       <LandmarkModels />
     </ThreeCanvas>
   );

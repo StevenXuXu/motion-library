@@ -84,8 +84,18 @@ export const setCamera = (
   camera: PerspectiveCamera,
   frame: number,
   aspect = 1920 / 1080,
+  portrait = false,
 ) => {
   const p = cameraPose(frame);
+  // Reframe the same flight for the square map window in the portrait layout.
+  // The landscape camera and its original side space remain unchanged.
+  if (portrait) {
+    const overviewAmount = clamp((p.altitude - 700) / 4500);
+    const scale = 1.32 + 0.28 * overviewAmount;
+    p.side = 26 + 244 * overviewAmount;
+    p.altitude *= scale;
+    p.distance *= scale;
+  }
   const right = new Vector3(Math.cos(p.bearing), 0, -Math.sin(p.bearing));
   const target = new Vector3(p.x, p.aimHeight, p.z).addScaledVector(
     right,
@@ -105,13 +115,19 @@ export const setCamera = (
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 };
-export const projectedLandmark = (frame: number, index: number) => {
+export const projectedLandmark = (
+  frame: number,
+  index: number,
+  width = 1920,
+  height = 1080,
+  portrait = false,
+) => {
   const c = new PerspectiveCamera();
-  setCamera(c, frame);
+  setCamera(c, frame, width / height, portrait);
   const l = LANDMARKS[index];
   const [x, z] = toWorld(l.lon, l.lat);
   const v = new Vector3(x, l.height + 20, z).project(c);
-  return {x: (v.x + 1) * 960, y: (1 - v.y) * 540, visible: v.z > -1 && v.z < 1};
+  return {x: (v.x + 1) * width / 2, y: (1 - v.y) * height / 2, visible: v.z > -1 && v.z < 1};
 };
 export const fade = (frame: number, duration: number, enter = 24, exit = 18) =>
   interpolate(frame, [0, enter, duration - exit, duration], [0, 1, 1, 0], {

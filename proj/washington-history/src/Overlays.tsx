@@ -1,5 +1,7 @@
-import {AbsoluteFill, Interactive, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Interactive, useCurrentFrame, useVideoConfig} from 'remotion';
+import {PortraitHistoryCardInner} from './PortraitOverlays';
 import {cameraPose, clamp, fade, projectedLandmark} from './geography';
+import {arrivalRippleProgress, outroPinProgress, sampleMusic} from './music';
 import {LANDMARKS, SHOTS, TOTAL_FRAMES} from './timeline';
 
 const INK = '#263e3c';
@@ -108,7 +110,7 @@ export const IntroTitle = ({
   );
 };
 
-type HistoryProps = {
+export type HistoryProps = {
   title: string;
   english: string;
   year: string;
@@ -133,6 +135,8 @@ const HistoryCardInner = ({
   duration,
 }: HistoryProps) => {
   const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+  if (height > width) return <PortraitHistoryCardInner title={title} english={english} year={year} event={event} line1={line1} line2={line2} secondary={secondary} source={source} number={number} duration={duration} />;
   return (
     <div
       style={{
@@ -243,7 +247,7 @@ const HistoryCardInner = ({
             top: 384,
             height: 1,
             background: '#cfc5ae',
-            width: 550,
+            width: Math.round(550 * (1 - Math.pow(1 - clamp(frame / 28), 3))),
           }}
         />
         <div
@@ -357,7 +361,7 @@ export const OutroTitle = ({
   );
 };
 
-export const AtlasOverlay = () => {
+export const AtlasOverlay = ({bgm = true}: {bgm?: boolean}) => {
   const frame = useCurrentFrame();
   const active = LANDMARKS.findIndex(
     (l) => frame >= l.from + 70 && frame < l.from + l.duration,
@@ -365,6 +369,11 @@ export const AtlasOverlay = () => {
   const pose = cameraPose(frame);
   const marker = active < 0 ? null : projectedLandmark(frame, active);
   const local = active < 0 ? 0 : frame - LANDMARKS[active].from;
+  const music = sampleMusic(frame, bgm);
+  const pinRipple =
+    active < 0 ? null : arrivalRippleProgress(frame, active, bgm, 44);
+  const musicBarOpacity =
+    bgm ? fade(frame, TOTAL_FRAMES, 18, 24) * (0.45 + 0.55 * music.energy) : 0;
   return (
     <AbsoluteFill style={{pointerEvents: 'none', fontFamily: SANS, color: INK}}>
       <div
@@ -413,6 +422,45 @@ export const AtlasOverlay = () => {
         <span style={{fontSize: 19, letterSpacing: 4, color: '#6f7d71'}}>
           首都历史巡游
         </span>
+        {bgm && (
+          <>
+            <span style={{width: 1, height: 16, background: '#c6c2b2'}} />
+            <div
+              aria-hidden
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 3,
+                height: 18,
+                opacity: musicBarOpacity,
+              }}
+            >
+              {music.bands.map((level, idx) => {
+                const shaped =
+                  idx === 0
+                    ? clamp(music.bass * 0.95)
+                    : idx === 1
+                      ? clamp(level * 0.8 + music.beatPulse * 0.35)
+                      : idx === 2
+                        ? clamp(music.energy * 0.85 + music.beatPulse * 0.25)
+                        : idx === 3
+                          ? clamp(level * 0.72 + music.shimmer * 0.4)
+                          : clamp(music.shimmer * 0.95);
+                return (
+                  <span
+                    key={idx}
+                    style={{
+                      width: 2.5,
+                      height: `${Math.round(3 + shaped * 15)}px`,
+                      borderRadius: 1.5,
+                      background: GOLD,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
       <div
         style={{
@@ -443,8 +491,37 @@ export const AtlasOverlay = () => {
               clamp((LANDMARKS[active].duration - local) / 18),
           }}
         >
+          {bgm && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 24,
+                top: 24,
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                border: `1.5px solid rgba(167,123,66,${(0.24 + 0.32 * music.beatPulse).toFixed(3)})`,
+                transform: `translate(-50%, -50%) scale(${(1.12 + 0.14 * music.beatPulse + 0.08 * music.energy).toFixed(3)})`,
+              }}
+            />
+          )}
+          {pinRipple !== null && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 24,
+                top: 24,
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                border: `1.5px solid rgba(178,128,62,${(Math.pow(1 - pinRipple, 1.8) * 0.72).toFixed(3)})`,
+                transform: `translate(-50%, -50%) scale(${(1 + (1 - Math.pow(1 - pinRipple, 3)) * 1.15).toFixed(3)})`,
+              }}
+            />
+          )}
           <div
             style={{
+              position: 'relative',
               width: 48,
               height: 48,
               borderRadius: 24,
@@ -469,14 +546,15 @@ export const AtlasOverlay = () => {
       {frame >= SHOTS.outro.from + 90 &&
         LANDMARKS.map((l, i) => {
           const p = projectedLandmark(frame, i);
+          const reveal = outroPinProgress(frame, i, bgm);
           return (
             <div
               key={l.id}
               style={{
                 position: 'absolute',
                 left: p.x,
-                top: p.y - 10,
-                opacity: clamp((frame - SHOTS.outro.from - 90) / 30),
+                top: p.y - 10 + (1 - reveal) * 10,
+                opacity: reveal,
                 translate: '-50% -100%',
                 textAlign: 'center',
               }}
@@ -599,7 +677,7 @@ export const AtlasOverlay = () => {
           height: 3,
           width: `${(frame / (TOTAL_FRAMES - 1)) * 100}%`,
           background: GOLD,
-          opacity: 0.7,
+          opacity: 0.68 + 0.25 * music.energy,
         }}
       />
     </AbsoluteFill>
