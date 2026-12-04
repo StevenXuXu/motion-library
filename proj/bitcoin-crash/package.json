@@ -1,0 +1,18 @@
+{
+  "name": "bitcoin-crash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2026年12月3日比特币暴跌原因分析约2分钟口播视频项目",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render BitcoinCrash out/bitcoin-crash.mp4",
+    "render:cover:landscape": "remotion still BitcoinCrashCoverLandscape out/bitcoin-crash-cover-landscape.png",
+    "render:cover:portrait": "remotion still BitcoinCrashCoverPortrait out/bitcoin-crash-cover-portrait.png",
+    "render:cover": "npm run render:cover:landscape && npm run render:cover:portrait",
+    "typecheck": "tsc --noEmit",
+    "prepare:audio": "node scripts/prepare-audio.mjs && node scripts/ambient.mjs",
+    "render:nobgm": "remotion render BitcoinCrash out/bitcoin-crash-nobgm-audio.wav --props=props-nobgm.json --codec=wav && node scripts/finalize-variants.mjs",
+    "render:portrait": "node scripts/render-portrait.mjs"
+  }
+}

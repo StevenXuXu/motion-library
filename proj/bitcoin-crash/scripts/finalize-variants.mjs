@@ -1,0 +1,11 @@
+import {existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root=fileURLToPath(new URL('..',import.meta.url));
+const main=path.join(root,'out/bitcoin-crash.mp4');
+const voiceOnly=path.join(root,'out/bitcoin-crash-nobgm-audio.wav');
+const out=path.join(root,'out/bitcoin-crash-nobgm.mp4');
+if(!existsSync(main)||!existsSync(voiceOnly))throw new Error('先渲染主版和 bgm:false 版本，再生成最终双版本。');
+execFileSync('ffmpeg',['-y','-v','error','-i',main,'-i',voiceOnly,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',out],{stdio:'inherit'});
+console.log('已复用主版视频流，保留独立无背景音乐音轨：',out);

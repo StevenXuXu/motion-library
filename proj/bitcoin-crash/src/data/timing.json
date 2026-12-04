@@ -1,0 +1,335 @@
+{
+  "fps": 30,
+  "total": 2263,
+  "shots": [
+    {
+      "id": "opening",
+      "chapter": "市场现场",
+      "title": "比特币，为何突然暴跌？",
+      "from": 0,
+      "duration": 120
+    },
+    {
+      "id": "plunge",
+      "chapter": "市场现场",
+      "title": "支撑接连失守",
+      "from": 120,
+      "duration": 189
+    },
+    {
+      "id": "liquidation",
+      "chapter": "市场现场",
+      "title": "数字背后，是连锁反应",
+      "from": 309,
+      "duration": 132
+    },
+    {
+      "id": "quantum",
+      "chapter": "01 / 直接导火索",
+      "title": "后量子安全警报",
+      "from": 441,
+      "duration": 184
+    },
+    {
+      "id": "warning",
+      "chapter": "01 / 情绪扩散",
+      "title": "警告，接连传来",
+      "from": 625,
+      "duration": 127
+    },
+    {
+      "id": "clarify",
+      "chapter": "01 / 关键区别",
+      "title": "安全担忧，不等于已经破解",
+      "from": 752,
+      "duration": 123
+    },
+    {
+      "id": "history",
+      "chapter": "02 / 情绪催化剂",
+      "title": "沉睡近 17 年的钱包，醒了",
+      "from": 875,
+      "duration": 176
+    },
+    {
+      "id": "wallet",
+      "chapter": "02 / 看清链上动作",
+      "title": "钱包搬家，和砸盘是两回事",
+      "from": 1051,
+      "duration": 181
+    },
+    {
+      "id": "macro",
+      "chapter": "03 / 底层承压",
+      "title": "钱，正在变贵",
+      "from": 1232,
+      "duration": 166
+    },
+    {
+      "id": "etf",
+      "chapter": "03 / 买盘变薄",
+      "title": "买方，也在退场",
+      "from": 1398,
+      "duration": 206
+    },
+    {
+      "id": "leverage",
+      "chapter": "04 / 放大器",
+      "title": "破位之后，杠杆接管行情",
+      "from": 1604,
+      "duration": 292
+    },
+    {
+      "id": "conclusion",
+      "chapter": "回到核心",
+      "title": "四股力量，汇成一场踩踏",
+      "from": 1896,
+      "duration": 247
+    },
+    {
+      "id": "credits",
+      "chapter": "资料与素材",
+      "title": "来源与图片署名",
+      "from": 2143,
+      "duration": 120
+    }
+  ],
+  "voice": [
+    {
+      "from": 9,
+      "duration": 90,
+      "src": "audio/voice/opening-0-3787c907d35d.wav",
+      "volume": 1
+    },
+    {
+      "from": 129,
+      "duration": 55,
+      "src": "audio/voice/plunge-0-72817d3968a2.wav",
+      "volume": 1
+    },
+    {
+      "from": 216,
+      "duration": 80,
+      "src": "audio/voice/plunge-1-07ad42277e3e.wav",
+      "volume": 1
+    },
+    {
+      "from": 318,
+      "duration": 101,
+      "src": "audio/voice/liquidation-0-0c40c284c59a.wav",
+      "volume": 1
+    },
+    {
+      "from": 450,
+      "duration": 87,
+      "src": "audio/voice/quantum-0-79041b5ce200.wav",
+      "volume": 1
+    },
+    {
+      "from": 540,
+      "duration": 72,
+      "src": "audio/voice/quantum-1-246c02c29f17.wav",
+      "volume": 1
+    },
+    {
+      "from": 634,
+      "duration": 105,
+      "src": "audio/voice/warning-0-af9fc30753fc.wav",
+      "volume": 1
+    },
+    {
+      "from": 761,
+      "duration": 96,
+      "src": "audio/voice/clarify-0-0d3c2297d4bb.wav",
+      "volume": 1
+    },
+    {
+      "from": 884,
+      "duration": 128,
+      "src": "audio/voice/history-0-10a7195b7141.wav",
+      "volume": 1
+    },
+    {
+      "from": 1060,
+      "duration": 82,
+      "src": "audio/voice/wallet-0-458168646c58.wav",
+      "volume": 1
+    },
+    {
+      "from": 1145,
+      "duration": 74,
+      "src": "audio/voice/wallet-1-1f88d06d9789.wav",
+      "volume": 1
+    },
+    {
+      "from": 1241,
+      "duration": 144,
+      "src": "audio/voice/macro-0-25118587b730.wav",
+      "volume": 1
+    },
+    {
+      "from": 1407,
+      "duration": 98,
+      "src": "audio/voice/etf-0-5537fc02618d.wav",
+      "volume": 1
+    },
+    {
+      "from": 1508,
+      "duration": 83,
+      "src": "audio/voice/etf-1-4e0b179e3463.wav",
+      "volume": 1
+    },
+    {
+      "from": 1613,
+      "duration": 160,
+      "src": "audio/voice/leverage-0-a7a46c0727ba.wav",
+      "volume": 1
+    },
+    {
+      "from": 1777,
+      "duration": 106,
+      "src": "audio/voice/leverage-1-b0ff216a5447.wav",
+      "volume": 1
+    },
+    {
+      "from": 1905,
+      "duration": 122,
+      "src": "audio/voice/conclusion-0-5f4e505dbc34.wav",
+      "volume": 1
+    },
+    {
+      "from": 2036,
+      "duration": 94,
+      "src": "audio/voice/conclusion-1-42de92866e23.wav",
+      "volume": 1
+    }
+  ],
+  "captions": [
+    {
+      "text": "暴跌超 10%，背后是四股力量",
+      "startMs": 300,
+      "endMs": 3300,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "价格跌破 53,000 美元",
+      "startMs": 4300,
+      "endMs": 6133.333333333333,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "加密总市值跌破 2 万亿美元",
+      "startMs": 7200,
+      "endMs": 9866.666666666666,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "20 万多人爆仓 17.9 亿美元，九成是多单",
+      "startMs": 10600,
+      "endMs": 13966.666666666666,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "第一：后量子密码研究引发安全恐慌",
+      "startMs": 15000,
+      "endMs": 17900,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "美国机构催促加快抗量子迁移",
+      "startMs": 18000,
+      "endMs": 20400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "科技公司接连警告，市场先卖出、再等答案",
+      "startMs": 21133.333333333332,
+      "endMs": 24633.333333333332,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "安全警报 ≠ 比特币加密算法已被攻破",
+      "startMs": 25366.666666666668,
+      "endMs": 28566.666666666668,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "第二：早期矿工钱包沉睡近 17 年后转移",
+      "startMs": 29466.666666666668,
+      "endMs": 33733.333333333336,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "旧地址 → 新地址；未流向交易所",
+      "startMs": 35333.333333333336,
+      "endMs": 38066.666666666664,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "安全迁移，被解读为避险",
+      "startMs": 38166.666666666664,
+      "endMs": 40633.333333333336,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "第三：通胀、加息预期与高美债收益率",
+      "startMs": 41366.666666666664,
+      "endMs": 46166.666666666664,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "比特币 ETF：10 个交易日流出约 42 亿美元",
+      "startMs": 46900,
+      "endMs": 50166.666666666664,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "约四成是套利平仓，买盘仍在变薄",
+      "startMs": 50266.666666666664,
+      "endMs": 53033.333333333336,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "第四：54,000 美元失守，触发多单强平",
+      "startMs": 53766.666666666664,
+      "endMs": 59100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "强平 → 卖盘增加 → 价格下跌 → 再强平",
+      "startMs": 59233.333333333336,
+      "endMs": 62766.666666666664,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "恐慌 + 钱包异动 + 资金压力 + 高杠杆",
+      "startMs": 63500,
+      "endMs": 67566.66666666667,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "消息、事实、情绪，要分开看",
+      "startMs": 67866.66666666667,
+      "endMs": 71000,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

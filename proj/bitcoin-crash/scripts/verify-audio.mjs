@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root=fileURLToPath(new URL('..',import.meta.url));
+const timing=JSON.parse(fs.readFileSync(path.join(root,'src/data/timing.json')));
+const decode=file=>{const b=execFileSync('ffmpeg',['-v','error','-i',file,'-ar','48000','-ac','1','-f','f32le','pipe:1'],{maxBuffer:50*1024*1024});return new Float32Array(b.buffer,b.byteOffset,b.length/4);};
+const mix=decode(path.join(root,'out/bitcoin-crash-nobgm.mp4'));
+const sources={thud:decode(path.join(root,'public/audio/sfx/fs-879272.mp3')),swish:decode(path.join(root,'public/audio/sfx/fs-878248.mp3'))};
+const probes=[['plunge',60,'thud'],['history',144,'thud'],['leverage',77,'thud'],['wallet',67,'swish']];
+const results=probes.map(([id,offset,kind])=>{const target=timing.shots.find(s=>s.id===id).from+offset;const scheduledFrame=Math.round(target-(kind==='thud'?.015:.035)*30);const at=scheduledFrame*1600;const source=sources[kind];const n=Math.min(source.length,kind==='thud'?14400:10000);
+ const score=lag=>{let xy=0,xx=0,yy=0;for(let i=0;i<n;i+=4){const x=source[i],y=mix[at+lag+i]??0;xy+=x*y;xx+=x*x;yy+=y*y;}return xy/Math.sqrt(xx*yy||1);};let best=-Infinity,lag=0;for(let s=-2400;s<=2400;s+=8){const c=score(s);if(c>best){best=c;lag=s;}}const coarse=lag;for(let s=coarse-8;s<=coarse+8;s++){const c=score(s);if(c>best){best=c;lag=s;}}return {id,kind,scheduledFrame,offsetSamples:lag,offsetFrames:lag/1600,correlation:best};});
+const volume=spawnSync('ffmpeg',['-i',path.join(root,'out/bitcoin-crash.mp4'),'-af','volumedetect','-f','null','-'],{encoding:'utf8'});
+if(volume.status!==0)throw new Error('Volume verification failed');
+const report={pipeline:'Remotion 4.0.548 / AAC / 48000Hz / MP4; decoded with ffmpeg',date:'2026-12-03',method:'Normalized cross correlation against source MP3 at 48kHz; coarse 8-sample search then 1-sample refinement',results};
+const qa=path.join(root,'out/qa');
+fs.writeFileSync(path.join(qa,'audio-sync.json'),JSON.stringify(report,null,2));
+fs.writeFileSync(path.join(qa,'pacing-v2/audio-sync.json'),JSON.stringify(report,null,2));
+fs.writeFileSync(path.join(qa,'pacing-v2/volume.txt'),volume.stderr);
+console.log(report);
+// Quiet swishes under speech are not reliable timing probes; use the three thuds.
+if(results.filter(r=>r.kind==='thud').some(r=>Math.abs(r.offsetFrames)>1||r.correlation<.15))process.exitCode=1;

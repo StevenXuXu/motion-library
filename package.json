@@ -26,7 +26,10 @@
     "render:buffett-estate:mobile": "npm run render:mobile --workspace=buffett-estate",
     "dev:washington-history": "npm run dev --workspace=washington-history",
     "build:washington-history": "npm run build --workspace=washington-history",
-    "render:washington-history": "npm run render --workspace=washington-history"
+    "render:washington-history": "npm run render --workspace=washington-history",
+    "dev:bitcoin-crash": "npm run dev --workspace=bitcoin-crash",
+    "build:bitcoin-crash": "npm run build --workspace=bitcoin-crash",
+    "render:bitcoin-crash": "npm run render --workspace=bitcoin-crash"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",
