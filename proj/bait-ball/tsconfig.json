@@ -3,5 +3,9 @@
   "compilerOptions": {
     "jsx": "react-jsx"
   },
-  "include": ["src", "remotion.config.ts"]
+  "include": [
+    "src",
+    "remotion.config.ts",
+    "web/app.ts"
+  ]
 }

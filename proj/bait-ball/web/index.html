@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="实时三维鱼群模拟。改变局部规则，观察鱼群如何转向、分流和重新聚合。">
+  <title>粒子饵球 · 鱼群实验室</title>
+  <!-- styles -->
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span><span>鱼群实验室</span></div>
+      <div class="topbar-actions">
+        <button id="reset" class="quiet-button" type="button"><span class="reset-icon" aria-hidden="true"></span>重置实验</button>
+        <button id="pause" class="action-button" type="button"><span id="play-icon" class="pause-icon" aria-hidden="true"></span><span id="play-label">暂停</span></button>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>粒子饵球</h1>
+        <p>把红色小球拖进鱼群，观察鱼群如何避让、分流和重新聚合。</p>
+      </div>
+
+      <div class="experiment">
+        <section class="viewport" id="viewport" aria-label="三维鱼群观察区">
+          <div class="scene" id="scene">
+            <canvas id="school" tabindex="0" aria-label="实时鱼群。拖动空白处或按方向键旋转，滚轮或加减键缩放。"></canvas>
+            <button id="ball" class="lure" type="button" aria-label="红色小球。拖动或按方向键移动，回车移到中央。" hidden>
+              <span class="lure-sphere" aria-hidden="true"></span>
+              <span id="ball-hint" class="lure-hint" aria-hidden="true">拖动我</span>
+            </button>
+            <div class="scene-top">
+              <div class="live-tag"><i id="state-light" aria-hidden="true"></i><span id="state-label" role="status">实时模拟</span></div>
+              <button id="expand" class="icon-button" type="button" aria-label="放大观察区" aria-pressed="false"><span class="expand-icon" aria-hidden="true"></span></button>
+            </div>
+            <div class="scene-bottom">
+              <div class="counter"><output id="live-count">6,000</output><span>条鱼</span></div>
+              <div class="stage-actions">
+                <button id="zoom-out" class="icon-button zoom-button" type="button" aria-label="缩小">−</button>
+                <button id="zoom-in" class="icon-button zoom-button" type="button" aria-label="放大">+</button>
+                <button id="center-view" class="icon-button" type="button" aria-label="复位视角"><span class="center-icon" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <p class="gesture"><span>拖小球驱动鱼群</span><span>拖空白处旋转</span><span class="wheel-gesture">滚轮缩放</span><span class="touch-gesture">按加减键缩放</span></p>
+            <button id="reset-ball" class="disturb-button" type="button"><span class="ripple-icon" aria-hidden="true"></span>小球归位</button>
+          </div>
+        </section>
+
+        <aside class="controls" aria-label="实验设置">
+          <section class="control-card" aria-labelledby="settings-label">
+            <h2 id="settings-label">模拟设置</h2>
+            <div class="control">
+              <div class="control-label"><label for="count">鱼群数量</label><output id="count-value" for="count">6,000</output></div>
+              <input id="count" type="range" min="500" max="10000" step="500" value="6000">
+              <div class="range-limits"><span>500</span><span>10,000</span></div>
+            </div>
+            <div class="control">
+              <div class="control-label"><label for="speed">游动速度</label><output id="speed-value" for="speed">1.0×</output></div>
+              <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
+            </div>
+            <label class="switch-row" for="predator">
+              <span class="switch-copy"><span>小球自动巡游</span><small>拖动小球可随时接管</small></span>
+              <input id="predator" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span>
+            </label>
+          </section>
+
+          <section class="control-card" aria-labelledby="rules-label">
+            <h2 id="rules-label">行为规则</h2>
+            <div class="rule-control separation">
+              <div class="control-label"><label for="separation">分离</label><output id="separation-value" for="separation">1.0×</output></div>
+              <input id="separation" type="range" min="0" max="2" step="0.1" value="1" aria-describedby="separation-hint">
+              <small id="separation-hint">太近时向外避让</small>
+            </div>
+            <div class="rule-control alignment">
+              <div class="control-label"><label for="alignment">对齐</label><output id="alignment-value" for="alignment">1.0×</output></div>
+              <input id="alignment" type="range" min="0" max="2" step="0.1" value="1" aria-describedby="alignment-hint">
+              <small id="alignment-hint">朝邻鱼的方向转向</small>
+            </div>
+            <div class="rule-control cohesion">
+              <div class="control-label"><label for="cohesion">聚合</label><output id="cohesion-value" for="cohesion">1.0×</output></div>
+              <input id="cohesion" type="range" min="0" max="2" step="0.1" value="1" aria-describedby="cohesion-hint">
+              <small id="cohesion-hint">向附近鱼群的中心靠拢</small>
+            </div>
+          </section>
+
+          <section class="control-card view-card" aria-labelledby="view-label">
+            <h2 id="view-label">视图</h2>
+            <label class="switch-row" for="trails"><span>发光拖尾</span><input id="trails" type="checkbox" role="switch" checked><span class="switch" aria-hidden="true"></span></label>
+            <label class="switch-row" for="orbit"><span>自动环绕</span><input id="orbit" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
+          </section>
+        </aside>
+      </div>
+      <noscript>请启用 JavaScript 运行鱼群模拟。</noscript>
+    </main>
+  </div>
+  <!-- application -->
+</body>
+</html>

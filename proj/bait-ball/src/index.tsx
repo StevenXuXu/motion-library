@@ -9,7 +9,7 @@ const Root = () => (
     height={1080}
     fps={30}
     durationInFrames={1020}
-    defaultProps={{particleCount: 840, seed: 2026, trailLength: 1, sound: true}}
+    defaultProps={{particleCount: 6000, seed: 2026, trailLength: 1, sound: true}}
   />
 );
 

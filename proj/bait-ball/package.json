@@ -11,6 +11,11 @@
     "prepare:audio": "node scripts/sound.mjs",
     "predev": "npm run prepare:audio",
     "prebuild": "npm run prepare:audio",
-    "prerender": "npm run prepare:audio"
+    "prerender": "npm run prepare:audio",
+    "web": "node web/build.mjs --serve",
+    "build:web": "node web/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
   }
 }

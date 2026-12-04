@@ -16,7 +16,7 @@ const sky = (() => {
   }));
 })();
 
-const projectCamera = (cx: number, cy: number, zoom: number, yaw: number, pitch: number): Project => {
+export const projectCamera = (cx: number, cy: number, zoom: number, yaw: number, pitch: number): Project => {
   const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
   const cosPitch = Math.cos(pitch), sinPitch = Math.sin(pitch);
   return (x, y, z) => {
@@ -223,42 +223,103 @@ const threat = (ctx: Context, point: Point, opacity: number, seconds: number) =>
   ctx.restore();
 };
 
-const lightPalette = ['50,145,186', '91,220,250', '177,239,255', '140,247,204'];
+const lightPalette = ['44,135,179', '84,197,223', '166,234,242', '154,238,214'];
+const bodyPalette = ['101,170,185', '150,215,230', '225,251,245', '172,243,220'];
+const depthLevels = 5;
+
+const appendFish = (body: Path2D, head: Point, back: Point, size: number, bend: number) => {
+  const dx = head.x - back.x, dy = head.y - back.y;
+  const projected = Math.sqrt(dx * dx + dy * dy);
+  const ux = dx / Math.max(projected, 0.01), uy = dy / Math.max(projected, 0.01);
+  const length = size * clamp(projected / (head.scale * 0.083), 0.24, 1.1);
+  const width = size * 0.21;
+  if (projected < 0.01) {
+    body.moveTo(head.x + width, head.y);
+    body.arc(head.x, head.y, width, 0, Math.PI * 2);
+    return;
+  }
+
+  const x = head.x, y = head.y;
+  const nx = -uy, ny = ux;
+  const rootX = x - ux * length;
+  const rootY = y - uy * length;
+  const tailX = rootX - ux * length * 0.31 + nx * bend * width;
+  const tailY = rootY - uy * length * 0.31 + ny * bend * width;
+  body.moveTo(x, y);
+  body.quadraticCurveTo(x - ux * length * 0.29 + nx * width, y - uy * length * 0.29 + ny * width, rootX, rootY);
+  body.lineTo(tailX + nx * width * 0.68, tailY + ny * width * 0.68);
+  body.lineTo(tailX + ux * length * 0.14, tailY + uy * length * 0.14);
+  body.lineTo(tailX - nx * width * 0.68, tailY - ny * width * 0.68);
+  body.lineTo(rootX, rootY);
+  body.quadraticCurveTo(x - ux * length * 0.32 - nx * width * 0.82, y - uy * length * 0.32 - ny * width * 0.82, x, y);
+  body.closePath();
+};
 
 export const drawBall = (ctx: Context, shot: Shot, time: number, flock: Flock, trailLength: number) => {
   const opening = shot === 'opening';
   const pressure = shot === 'pressure';
   const ending = shot === 'ending';
-  const simTime = opening ? 9.4 + time * 0.48 : pressure ? time : 6 + time;
-  const acceleration = smooth(0.4, 3.7, time);
-  const cx = opening ? 1257 : ending ? 1330 : pressure ? mix(1030, 1110, acceleration) : 1000;
-  const cy = pressure ? 540 : 506;
-  const zoom = opening ? mix(176, 210, acceleration) : ending ? 175 : pressure ? mix(136, 172, acceleration) : mix(178, 237, acceleration);
-  const yaw = opening ? 0.35 + time * 0.37 : ending ? -0.8 + time * 0.32 : pressure ? -0.13 - time * 0.05 : -0.43 + time * 0.39;
-  const pitch = opening ? 0.25 : ending ? 0.34 : pressure ? 0.16 : 0.18 + Math.sin(time * 0.7) * 0.35;
+  const simTime = opening ? 6.2 + time * 0.89 : ending ? 13 + time : pressure ? time : 6 + time;
+  const acceleration = smooth(0.4, 4.3, time);
+  const cx = opening ? 1257 : ending ? 1330 : pressure ? mix(955, 1060, acceleration) : 1005;
+  const cy = pressure ? 506 : 505;
+  const zoom = opening ? mix(162, 205, acceleration) : ending ? 160 : pressure ? mix(115, 168, acceleration) : mix(159, 200, acceleration);
+  const yaw = opening ? 0.33 + time * 0.23 : ending ? 1.18 + time * 0.3 : pressure ? -0.14 - time * 0.045 : -0.41 + time * 0.228;
+  const pitch = opening ? 0.25 : ending ? 0.34 : pressure ? 0.16 : 0.17 + Math.sin(time * 0.65) * 0.24;
   const project = projectCamera(cx, cy, zoom, yaw, pitch);
-  const energy = pressure ? smooth(3.1, 6, time) * 0.34 : ending ? 0.62 : 0.93;
+  const energy = pressure ? smooth(3.7, 6, time) * 0.38 : ending ? 0.62 : 0.9;
 
   background(ctx, time, cx, cy, energy);
-  if (pressure) cage(ctx, project, 1 - smooth(3.4, 6, time) * 0.85);
+  if (pressure) cage(ctx, project, 0.72 - smooth(3.9, 5.9, time) * 0.64);
 
   if (!pressure) {
     const pulse = 0.92 + Math.sin(time * 1.2) * 0.08;
-    haze(ctx, cx + 23, cy, 600, '28,134,198', pulse * energy * 0.42);
-    haze(ctx, cx + 17, cy + 20, 325, '43,163,197', pulse * energy * 0.17);
+    haze(ctx, cx + 23, cy, 620, '27,126,178', pulse * energy * 0.3);
+    haze(ctx, cx + 17, cy + 20, 320, '55,163,183', pulse * energy * 0.16);
   }
 
-  const light = !pressure || time > 3.1;
-  const glow = pressure ? smooth(3.1, 6, time) : 1;
-  const current = flock.sample(simTime);
-  const history = light
-    ? Array.from({length: 9}, (_, i) => flock.sample(simTime - (i + 1) * 0.072 * trailLength))
-    : [];
-  const predator = project(...predatorAt(simTime));
-  if (pressure && predator.depth > 0) threat(ctx, predator, smooth(0.15, 1.1, time), time);
+  const glow = pressure ? smooth(4.25, 5.95, time) * 0.49 : opening ? 0.92 : ending ? 0.87 : mix(0.49, 1, smooth(0.1, 2.25, time));
+  const predOpacity = pressure ? smooth(0.3, 1.35, time) : !opening && !ending ? 0.8 * (1 - smooth(0.5, 2.1, time)) : 0;
+  drawSchool(ctx, flock, project, {
+    width: 1920,
+    height: 1080,
+    simTime,
+    trailLength,
+    glow,
+    solidBodies: pressure,
+    predator: predatorAt(simTime),
+    predOpacity,
+  });
+};
 
-  const trails = Array.from({length: 12}, () => new Path2D());
-  const lights = Array.from({length: 12}, () => new Path2D());
+type SchoolView = {
+  width: number;
+  height: number;
+  simTime: number;
+  trailLength: number;
+  glow: number;
+  solidBodies: boolean;
+  predator: Vector | null;
+  predOpacity: number;
+  vivid?: boolean;
+};
+
+export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
+  width, height, simTime, trailLength, glow, solidBodies, predator: threatPosition, predOpacity, vivid = false,
+}: SchoolView) => {
+  const current = flock.sample(simTime);
+  const history = glow > 0.01
+    ? Array.from({length: 8}, (_, i) => flock.sample(simTime - (i + 1) * 0.056 * trailLength))
+    : [];
+  const predator = predOpacity > 0 && threatPosition ? project(...threatPosition) : null;
+  if (predator && predator.depth > 0) threat(ctx, predator, predOpacity, simTime);
+
+  const layerCount = lightPalette.length * depthLevels;
+  const bodies = Array.from({length: layerCount}, () => new Path2D());
+  const trails = Array.from({length: layerCount}, () => new Path2D());
+  const lights = Array.from({length: layerCount}, () => new Path2D());
+  const sizeScale = clamp(Math.pow(6000 / flock.count, 0.18), 0.86, 1.85);
+  const trailStride = Math.max(1, Math.ceil(flock.count / 1850));
 
   for (let i = 0; i < flock.count; i++) {
     const at = i * 3;
@@ -266,51 +327,71 @@ export const drawBall = (ctx: Context, shot: Shot, time: number, flock: Flock, t
     const y = mix(current.before.position[at + 1], current.after.position[at + 1], current.fraction);
     const z = mix(current.before.position[at + 2], current.after.position[at + 2], current.fraction);
     const p = project(x, y, z);
-    const color = i % 11 === 0 ? 3 : i % 9 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
-    const depth = clamp(Math.floor(1.4 - p.depth * 0.72), 0, 2);
-    const bin = color * 3 + depth;
-    const vx = current.before.velocity[at], vy = current.before.velocity[at + 1], vz = current.before.velocity[at + 2];
-    if (pressure && glow < 0.995) {
-      const tail = project(x - vx * 0.12, y - vy * 0.12, z - vz * 0.12);
-      fish(ctx, p, tail, p.scale * 0.0035, color === 3 ? '#b2f4d7' : '#c2e9f7', (0.35 + depth * 0.19) * (1 - glow * 0.94), time * 18 + i);
-    }
-    if (!light) continue;
+    if (p.x < -35 || p.x > width + 35 || p.y < -35 || p.y > height + 35) continue;
+    const alert = mix(current.before.alarm[i], current.after.alarm[i], current.fraction);
+    const depth = clamp(Math.floor(2.3 - p.depth * 1.08), 0, depthLevels - 1);
+    const vx = mix(current.before.velocity[at], current.after.velocity[at], current.fraction);
+    const vy = mix(current.before.velocity[at + 1], current.after.velocity[at + 1], current.fraction);
+    const vz = mix(current.before.velocity[at + 2], current.after.velocity[at + 2], current.fraction);
+    const speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
+    const headingBack = 0.086 / speed;
+    const roll = Math.sin(simTime * (9.0 + (i % 11) * 0.35) + i * 2.399);
+    const reflection = Math.abs(vx * 0.44 - vy * 0.62 + vz * 0.53) / speed + roll * 0.1 + alert * 0.42;
+    const color = alert > 0.23 && i % 3 === 0 ? 3 : reflection > 0.87 ? 2 : reflection > 0.44 ? 1 : 0;
+    const bin = depth * lightPalette.length + color;
+    const individualSize = (0.83 + (i % 17) * 0.022 + (i % 71 === 0 ? 0.59 : 0)) * sizeScale;
 
-    const radius = (0.68 + depth * 0.58) * (i % 13 === 0 ? 2.3 : 1);
+    if (solidBodies || i % 5 !== 0) {
+      const back = project(x - vx * headingBack, y - vy * headingBack, z - vz * headingBack);
+      appendFish(bodies[bin], p, back, p.scale * (vivid ? 0.068 : 0.052) * individualSize, roll);
+    }
+    if (!history.length || i % trailStride !== 0) continue;
+
+    const radius = (0.5 + depth * 0.20) * individualSize;
     lights[bin].moveTo(p.x + radius, p.y);
     lights[bin].arc(p.x, p.y, radius, 0, Math.PI * 2);
-    if (i % 3 === 0 || i % 11 === 0) {
-      trails[bin].moveTo(p.x, p.y);
-      const points = i % 13 === 0 ? history.length : 3 + i % 5;
-      for (let j = 0; j < points; j++) {
-        const old = history[j];
-        const tail = project(
-          mix(old.before.position[at], old.after.position[at], old.fraction),
-          mix(old.before.position[at + 1], old.after.position[at + 1], old.fraction),
-          mix(old.before.position[at + 2], old.after.position[at + 2], old.fraction),
-        );
-        trails[bin].lineTo(tail.x, tail.y);
-      }
+    trails[bin].moveTo(p.x, p.y);
+    const points = i % 17 === 0 ? history.length : 2 + i % 5;
+    for (let j = 0; j < points; j++) {
+      const old = history[j];
+      const tail = project(
+        mix(old.before.position[at], old.after.position[at], old.fraction),
+        mix(old.before.position[at + 1], old.after.position[at + 1], old.fraction),
+        mix(old.before.position[at + 2], old.after.position[at + 2], old.fraction),
+      );
+      trails[bin].lineTo(tail.x, tail.y);
     }
   }
 
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (let i = 0; i < lights.length; i++) {
-    const rgb = lightPalette[Math.floor(i / 3)];
-    const depth = i % 3;
-    ctx.strokeStyle = `rgba(${rgb},${(0.038 + depth * 0.026) * glow})`;
-    ctx.lineWidth = 6 + depth * 2.1;
-    ctx.stroke(trails[i]);
-    ctx.strokeStyle = `rgba(${rgb},${(0.24 + depth * 0.12) * glow})`;
-    ctx.lineWidth = 0.78 + depth * 0.81;
-    ctx.stroke(trails[i]);
-    ctx.fillStyle = `rgba(${rgb},${(0.33 + depth * 0.24) * glow})`;
-    ctx.fill(lights[i]);
+  for (let i = 0; i < layerCount; i++) {
+    const depth = Math.floor(i / lightPalette.length);
+    const color = i % bodyPalette.length;
+    const rgb = vivid && color === 3 ? '243,191,151' : bodyPalette[color];
+    const alpha = (0.37 + depth * 0.1) * (1 - glow * (vivid ? 0.27 : 0.53));
+    ctx.fillStyle = `rgba(${rgb},${alpha})`;
+    ctx.fill(bodies[i], 'nonzero');
   }
-  ctx.restore();
 
-  if (pressure && predator.depth <= 0) threat(ctx, predator, smooth(0.15, 1.1, time), time);
+  if (history.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < layerCount; i++) {
+      const depth = Math.floor(i / lightPalette.length);
+      const color = i % lightPalette.length;
+      const rgb = vivid && color === 3 ? '235,156,112' : lightPalette[color];
+      ctx.strokeStyle = `rgba(${rgb},${(0.017 + depth * 0.009) * glow})`;
+      ctx.lineWidth = 3.5 + depth * 0.95;
+      ctx.stroke(trails[i]);
+      ctx.strokeStyle = `rgba(${rgb},${(0.085 + depth * 0.039) * glow * (vivid ? 1.45 : 1)})`;
+      ctx.lineWidth = 0.62 + depth * 0.19;
+      ctx.stroke(trails[i]);
+      ctx.fillStyle = `rgba(${rgb},${(0.19 + depth * 0.12) * glow})`;
+      ctx.fill(lights[i]);
+    }
+    ctx.restore();
+  }
+
+  if (predator && predator.depth <= 0) threat(ctx, predator, predOpacity, simTime);
 };

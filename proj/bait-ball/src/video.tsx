@@ -2,7 +2,7 @@ import {Audio} from '@remotion/media';
 import {useLayoutEffect, useMemo, useRef, type ReactNode} from 'react';
 import {AbsoluteFill, Interactive, Sequence, staticFile, Track, useCurrentFrame, useVideoConfig} from 'remotion';
 import {drawBall, drawRule, type Shot} from './drawing';
-import {clamp, Flock, smooth} from './flock';
+import {clamp, defaultParticleCount, Flock, maximumParticleCount, smooth} from './flock';
 
 export type BaitBallProps = {
   readonly particleCount: number;
@@ -87,7 +87,7 @@ const Wipe = () => {
 };
 
 export const BaitBall = ({particleCount, seed, trailLength, sound}: BaitBallProps) => {
-  const count = Number.isFinite(particleCount) ? Math.round(clamp(particleCount, 180, 1400)) : 840;
+  const count = Number.isFinite(particleCount) ? Math.round(clamp(particleCount, 180, maximumParticleCount)) : defaultParticleCount;
   const length = Number.isFinite(trailLength) ? clamp(trailLength, 0.2, 1.8) : 1;
   const flock = useMemo(() => new Flock(count, seed), [count, seed]);
 
@@ -134,11 +134,11 @@ export const BaitBall = ({particleCount, seed, trailLength, sound}: BaitBallProp
             <Masthead label="捕食者逼近" />
             <div style={{position: 'absolute', left: 104, top: 841}}>
               <Interactive.Div name="Pressure subtitle" style={{fontSize: 42, fontWeight: 550, color: '#e7f7fb', textShadow: '0 2px 28px #020609'}}>
-                附近粒子避开捕食者，鱼群逐渐收拢。
+                靠近捕食者的鱼先急转，反应随后传向邻鱼。
               </Interactive.Div>
             </div>
             <div style={{position: 'absolute', top: 83, right: 104, fontFamily: mono, fontSize: 22, color: '#aecad6'}}>
-              {count.toLocaleString('en-US')} 粒子
+              {count.toLocaleString('en-US')} 条鱼
             </div>
           </Overlay>
           <Wipe />
@@ -148,7 +148,7 @@ export const BaitBall = ({particleCount, seed, trailLength, sound}: BaitBallProp
           <Overlay>
             <Masthead label="BAIT BALL / 粒子拖尾" />
             <Interactive.Div name="Reveal subtitle" style={{position: 'absolute', left: 104, bottom: 96, color: '#cfe4ec', fontSize: 33}}>
-              拖尾留下了每个粒子刚走过的路径。
+              拖尾显示鱼群如何分流、交错与回游。
             </Interactive.Div>
           </Overlay>
         </Sequence>

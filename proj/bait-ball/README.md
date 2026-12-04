@@ -14,8 +14,12 @@ npm run render -w bait-ball
 
 在 Studio 选择 `BaitBall`。MP4 导出到项目的 `out/bait-ball.mp4`。预览或导出时会先生成原创声音轨。
 
+## 互动网页
+
+`npm run web -w bait-ball` 构建并启动本地预览。`npm run build:web -w bait-ball` 只生成 `web/dist/index.html`，这个 HTML 可以直接离线打开。拖动红色小球可实时改变鱼群的游动，也可以点击水域放置小球，或在小球获得焦点后用方向键移动。拖动空白水域可旋转视角。
+
 ## 调整
 
-- 合成属性 `particleCount` 调节粒子数量（180–1400），`seed` 改变初始位置，`trailLength` 调节拖尾，`sound` 控制声音开关。
+- 合成属性 `particleCount` 调节鱼的数量（默认 6,000，上下限 180–10,000），`seed` 改变初始位置，`trailLength` 调节拖尾，`sound` 控制声音开关。
 - `src/video.tsx` 管理分镜与文字。分离、对齐、聚合各占 4.5 秒，分别从第 5、9.5、14 秒开始。
-- `src/flock.ts` 按固定时间步长计算三维邻域与速度，并加入捕食者排斥、径向收拢和旋转引导，让饵球在全景里可连续绕拍。`src/drawing.ts` 把三维轨迹投影到画面，并叠加景深亮度与拖尾。粒子运动由代码计算。
+- `src/flock.ts` 以 24 Hz 计算三维邻域、限速转向、加速与滑行，以及遇险反应在邻鱼间的传递。`src/drawing.ts` 按深度绘制鱼身、尾摆、反光和历史轨迹。论文和开源实现见 [算法参考](ALGORITHM.md)。
