@@ -1,0 +1,16 @@
+{
+  "name": "bait-ball",
+  "version": "1.0.0",
+  "private": true,
+  "description": "三维鱼群规则与粒子饵球演示",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render BaitBall out/bait-ball.mp4 --concurrency=4 --crf=17",
+    "typecheck": "tsc --noEmit",
+    "prepare:audio": "node scripts/sound.mjs",
+    "predev": "npm run prepare:audio",
+    "prebuild": "npm run prepare:audio",
+    "prerender": "npm run prepare:audio"
+  }
+}
