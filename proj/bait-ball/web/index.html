@@ -21,17 +21,21 @@
     <main>
       <div class="intro">
         <h1>粒子饵球</h1>
-        <p>把红色小球拖进鱼群，观察鱼群如何避让、分流和重新聚合。</p>
+        <p>沿坐标轴把红色小球拖进鱼群，观察鱼群如何避让、分流和重新聚合。</p>
       </div>
 
       <div class="experiment">
         <section class="viewport" id="viewport" aria-label="三维鱼群观察区">
           <div class="scene" id="scene">
             <canvas id="school" tabindex="0" aria-label="实时鱼群。拖动空白处或按方向键旋转，滚轮或加减键缩放。"></canvas>
-            <button id="ball" class="lure" type="button" aria-label="红色小球。拖动或按方向键移动，回车移到中央。" hidden>
-              <span class="lure-sphere" aria-hidden="true"></span>
-              <span id="ball-hint" class="lure-hint" aria-hidden="true">拖动我</span>
-            </button>
+            <div class="lure-controls" id="lure-controls">
+              <button id="ball" class="lure" type="button" aria-label="红色小球。悬停或轻触显示坐标轴，按方向键移动，回车移到中央。" hidden>
+                <span id="ball-hint" class="lure-hint" aria-hidden="true"><span class="mouse-gesture">悬停显示三轴</span><span class="touch-gesture">轻触显示三轴</span></span>
+              </button>
+              <button id="axis-x" class="lure-axis" data-axis="x" type="button" aria-label="沿 X 轴移动小球，拖动或按方向键"><span aria-hidden="true">X</span></button>
+              <button id="axis-y" class="lure-axis" data-axis="y" type="button" aria-label="沿 Y 轴移动小球，拖动或按方向键"><span aria-hidden="true">Y</span></button>
+              <button id="axis-z" class="lure-axis" data-axis="z" type="button" aria-label="沿 Z 轴移动小球，拖动或按方向键"><span aria-hidden="true">Z</span></button>
+            </div>
             <div class="scene-top">
               <div class="live-tag"><i id="state-light" aria-hidden="true"></i><span id="state-label" role="status">实时模拟</span></div>
               <button id="expand" class="icon-button" type="button" aria-label="放大观察区" aria-pressed="false"><span class="expand-icon" aria-hidden="true"></span></button>
@@ -46,7 +50,7 @@
             </div>
           </div>
           <div class="toolbar">
-            <p class="gesture"><span>拖小球驱动鱼群</span><span>拖空白处旋转</span><span class="wheel-gesture">滚轮缩放</span><span class="touch-gesture">按加减键缩放</span></p>
+            <p class="gesture"><span>拖坐标轴移动小球</span><span>拖空白处旋转</span><span class="mouse-gesture">滚轮缩放</span><span class="touch-gesture">按加减键缩放</span></p>
             <button id="reset-ball" class="disturb-button" type="button"><span class="ripple-icon" aria-hidden="true"></span>小球归位</button>
           </div>
         </section>
@@ -64,7 +68,7 @@
               <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
             </div>
             <label class="switch-row" for="predator">
-              <span class="switch-copy"><span>小球自动巡游</span><small>拖动小球可随时接管</small></span>
+              <span class="switch-copy"><span>小球自动巡游</span><small>拖动坐标轴可随时接管</small></span>
               <input id="predator" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span>
             </label>
           </section>

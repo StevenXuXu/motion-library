@@ -4,6 +4,16 @@ import {clamp, defaultParticleCount, Flock, generator, mix, smooth, type LiveCon
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('school');
 const context = canvas.getContext('2d', {alpha: false});
+const axes = ['x', 'y', 'z'] as const;
+type Axis = 0 | 1 | 2;
+type AxisHandle = {x: number; y: number; length: number; unitsPerPixel: number};
+type ProjectPoint = ReturnType<ReturnType<typeof projectCamera>>;
+
+function offsetAxis(point: Vector, axis: Axis, distance: number): Vector {
+  const moved: [number, number, number] = [...point];
+  moved[axis] += distance;
+  return moved;
+}
 
 if (context) {
   start(context);
@@ -14,8 +24,10 @@ if (context) {
 function start(ctx: CanvasRenderingContext2D) {
   const viewport = get('viewport');
   const scene = get('scene');
+  const lure = get('lure-controls');
   const ball = get<HTMLButtonElement>('ball');
   const ballHint = get('ball-hint');
+  const axisButtons = axes.map((axis) => get<HTMLButtonElement>(`axis-${axis}`));
   const countInput = get<HTMLInputElement>('count');
   const speedInput = get<HTMLInputElement>('speed');
   const predatorSwitch = get<HTMLInputElement>('predator');
@@ -35,6 +47,7 @@ function start(ctx: CanvasRenderingContext2D) {
   const camera = {...initialCamera};
   const rules = ['separation', 'alignment', 'cohesion'] as const;
   const ranges = [countInput, speedInput, ...rules.map((rule) => get<HTMLInputElement>(rule))];
+  const screenDirections = Array.from({length: 8}, (_, index) => index * Math.PI / 4);
 
   let paused = reducedMotion.matches;
   let width = 1;
@@ -45,7 +58,10 @@ function start(ctx: CanvasRenderingContext2D) {
   let needsPaint = true;
   let patrolStart = 0;
   let manualPoint = ballHome;
-  let ballDrag: {id: number; offsetX: number; offsetY: number; depth: number} | null = null;
+  let axisHandles: AxisHandle[] = [];
+  let ballDrag: {id: number; axis: Axis; x: number; y: number; point: Vector; handle: AxisHandle} | null = null;
+  let hoveringLure = false;
+  let touchingLure = false;
   let lastInteraction = -Infinity;
   let wake: {point: Vector; at: number}[] = [];
   let activePointer: {id: number; x: number; y: number; travelled: number} | null = null;
@@ -96,10 +112,52 @@ function start(ctx: CanvasRenderingContext2D) {
     return projectCamera(width * 0.5, height * 0.48, cameraScale(), camera.yaw, camera.pitch);
   }
 
-  function positionHandle(point: ReturnType<ReturnType<typeof projectCamera>>) {
-    ball.style.setProperty('--x', `${clamp(point.x, 28, width - 28)}px`);
-    ball.style.setProperty('--y', `${clamp(point.y, 28, height - 28)}px`);
-    ball.style.setProperty('--diameter', `${clamp(point.scale * 0.29, 26, 43)}px`);
+  function lureBounds(point: ProjectPoint) {
+    return {
+      centerX: clamp(point.x, 28, width - 28),
+      centerY: clamp(point.y, 28, height - 28),
+      diameter: clamp(point.scale * 0.29, 26, 43),
+    };
+  }
+
+  function positionHandles(project: ReturnType<typeof projectCamera>, position: Vector, point = project(...position)) {
+    const {centerX, centerY, diameter} = lureBounds(point);
+    lure.style.setProperty('--x', `${centerX}px`);
+    lure.style.setProperty('--y', `${centerY}px`);
+
+    const handleLength = diameter + 30;
+    axisHandles = [];
+    axisButtons.forEach((button, index) => {
+      const axis = index as Axis;
+      const end = project(...offsetAxis(position, axis, 1));
+      const dx = end.x - point.x, dy = end.y - point.y;
+      const pixelsPerUnit = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const preferredAngle = [0, -Math.PI / 2, Math.PI * 2 / 3][axis];
+      // Use a screen direction when an axis points into the camera or its handle would overlap.
+      const candidates = [
+        ...(pixelsPerUnit > point.scale * 0.06 ? [angle, angle + Math.PI] : []),
+        preferredAngle, ...screenDirections,
+      ];
+      const handleAt = (direction: number): AxisHandle => {
+        const x = Math.cos(direction), y = Math.sin(direction);
+        const roomX = Math.abs(x) < 0.001 ? Infinity : ((x > 0 ? width - centerX : centerX) - 14) / Math.abs(x);
+        const roomY = Math.abs(y) < 0.001 ? Infinity : ((y > 0 ? height - centerY : centerY) - 14) / Math.abs(y);
+        const sign = x * dx + y * dy < 0 ? -1 : 1;
+        return {
+          x, y, length: Math.min(handleLength, roomX, roomY),
+          unitsPerPixel: sign / Math.max(pixelsPerUnit, point.scale * 0.26),
+        };
+      };
+      const options = candidates.map(handleAt);
+      const handle = ballDrag?.axis === axis ? handleAt(Math.atan2(ballDrag.handle.y, ballDrag.handle.x)) : options.find((option) =>
+        option.length >= handleLength - 10 &&
+        axisHandles.every((other) => other.x * option.x + other.y * option.y < 0.86),
+      ) ?? options[0];
+      axisHandles.push(handle);
+      button.style.setProperty('--angle', `${Math.atan2(handle.y, handle.x)}rad`);
+      button.style.setProperty('--length', `${handle.length}px`);
+    });
     ball.hidden = false;
   }
 
@@ -140,15 +198,7 @@ function start(ctx: CanvasRenderingContext2D) {
     ctx.fillRect(0, height * 0.72, width, height * 0.28);
   }
 
-  function paint(now: number) {
-    const project = makeProjection();
-    const point = project(...ballPosition(clock));
-    drawWater(project);
-    drawSchool(ctx, flock, project, {
-      width, height, simTime: clock, trailLength: 0.96,
-      glow: trailSwitch.checked ? 0.89 : 0,
-      solidBodies: true, predator: null, predOpacity: 0, vivid: true,
-    });
+  function drawLure(now: number, project: ReturnType<typeof projectCamera>, point: ProjectPoint) {
     wake = wake.filter((sample) => now - sample.at < 520);
     for (let i = 1; i < wake.length; i++) {
       const from = project(...wake[i - 1].point), to = project(...wake[i].point);
@@ -160,7 +210,49 @@ function start(ctx: CanvasRenderingContext2D) {
       ctx.lineTo(to.x, to.y);
       ctx.stroke();
     }
-    positionHandle(point);
+
+    const {centerX: x, centerY: y, diameter} = lureBounds(point);
+    const radius = diameter / 2;
+    const glowRadius = radius + 23;
+    const glow = ctx.createRadialGradient(x, y, radius * 0.7, x, y, glowRadius);
+    glow.addColorStop(0, '#f571565e');
+    glow.addColorStop(1, '#f5715600');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - glowRadius, y - glowRadius, glowRadius * 2, glowRadius * 2);
+
+    const fill = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.46, 0, x, y, radius);
+    fill.addColorStop(0, '#fff5d1');
+    fill.addColorStop(0.21, '#ffb379');
+    fill.addColorStop(0.49, '#fa6449');
+    fill.addColorStop(0.76, '#b72c2a');
+    fill.addColorStop(1, '#68192e');
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#ffc5a179';
+    ctx.stroke();
+
+    const active = hoveringLure || touchingLure || ballDrag;
+    ctx.beginPath();
+    ctx.arc(x, y, (radius + 7) * (active ? 1.22 : 1), 0, Math.PI * 2);
+    ctx.strokeStyle = active ? '#ffc5a1ac' : '#ffac9461';
+    ctx.stroke();
+  }
+
+  function paint(now: number) {
+    const project = makeProjection();
+    const position = ballPosition(clock);
+    const point = project(...position);
+    drawWater(project);
+    drawSchool(ctx, flock, project, {
+      width, height, simTime: clock, trailLength: 0.96,
+      glow: trailSwitch.checked ? 0.89 : 0,
+      solidBodies: true, predator: null, predOpacity: 0, vivid: true,
+      depthObject: {depth: point.depth, draw: () => drawLure(now, project, point)},
+    });
+    positionHandles(project, position, point);
     const responding = now - lastInteraction < 1050 && flock.sample(clock).before.alarm.some((level) => level > 0.22);
     const state = paused ? 'paused' : ballDrag || responding ? 'disturbed' : 'running';
     const label = paused ? '已暂停' : ballDrag ? '正在拖动' : responding ? '鱼群避让中' : predatorSwitch.checked ? '小球巡游中' : '实时模拟';
@@ -172,8 +264,11 @@ function start(ctx: CanvasRenderingContext2D) {
     const elapsed = lastFrame ? Math.min(0.07, (now - lastFrame) / 1000) : 0;
     lastFrame = now;
     if (!paused) {
-      clock += elapsed * speedInput.valueAsNumber;
-      if (orbitSwitch.checked && !ballDrag) camera.yaw += elapsed * 0.23;
+      const step = elapsed * speedInput.valueAsNumber;
+      const interacting = ballDrag || hoveringLure || touchingLure || lure.matches(':has(:focus-visible)');
+      clock += step;
+      if (predatorSwitch.checked && interacting) patrolStart += step;
+      if (orbitSwitch.checked && !interacting) camera.yaw += elapsed * 0.23;
     }
     if (needsPaint || (!paused && now - lastPaint >= 1000 / 50)) {
       paint(now);
@@ -209,6 +304,7 @@ function start(ctx: CanvasRenderingContext2D) {
   }
 
   function moveCamera(yaw: number, pitch: number) {
+    if (ballDrag) return;
     orbitSwitch.checked = false;
     camera.yaw += yaw;
     camera.pitch = clamp(camera.pitch + pitch, -1.03, 1.03);
@@ -216,6 +312,7 @@ function start(ctx: CanvasRenderingContext2D) {
   }
 
   function zoomBy(factor: number) {
+    if (ballDrag) return;
     camera.zoom = clamp(camera.zoom * factor, 0.56, 2.7);
     needsPaint = true;
   }
@@ -230,11 +327,16 @@ function start(ctx: CanvasRenderingContext2D) {
       up * Math.cos(camera.pitch) + depth * Math.sin(camera.pitch),
       away * Math.cos(camera.yaw) - side * Math.sin(camera.yaw),
     ];
+    moveBall(point);
+  }
+
+  function moveBall(point: Vector) {
+    if (point.every((value, index) => value === manualPoint[index]) && !predatorSwitch.checked) return;
     predatorSwitch.checked = false;
     manualPoint = point;
     lastInteraction = performance.now();
     ballHint.hidden = true;
-    positionHandle(makeProjection()(...point));
+    positionHandles(makeProjection(), point);
     if (ballDrag) {
       wake.push({point, at: lastInteraction});
       if (wake.length > 28) wake.shift();
@@ -243,7 +345,45 @@ function start(ctx: CanvasRenderingContext2D) {
     needsPaint = true;
   }
 
+  function moveBallOnAxis(position: Vector, axis: Axis, distance: number) {
+    const project = makeProjection();
+    const start = project(...position);
+    const limit = 2 * Math.hypot(width, height) / cameraScale();
+    const travel = clamp(position[axis] + distance, Math.min(-limit, position[axis]), Math.max(limit, position[axis])) - position[axis];
+    const inView = (fraction: number) => {
+      const p = project(...offsetAxis(position, axis, travel * fraction));
+      return p.x >= Math.min(28, start.x) && p.x <= Math.max(width - 28, start.x) &&
+        p.y >= Math.min(28, start.y) && p.y <= Math.max(height - 28, start.y);
+    };
+    let low = 0, high = 1;
+    if (inView(high)) {
+      low = high;
+    } else {
+      // Keep the sphere within the same viewport margin used for click placement.
+      for (let i = 0; i < 12; i++) {
+        const middle = (low + high) / 2;
+        if (inView(middle)) low = middle;
+        else high = middle;
+      }
+    }
+    moveBall(offsetAxis(position, axis, travel * low));
+  }
+
+  function setTouchingLure(open: boolean) {
+    touchingLure = open;
+    lure.classList.toggle('is-open', open);
+    needsPaint = true;
+  }
+
+  function setHoveringLure(hovered: boolean) {
+    if (hoveringLure === hovered) return;
+    hoveringLure = hovered;
+    lure.classList.toggle('is-hovered', hovered);
+    needsPaint = true;
+  }
+
   function resetBall() {
+    setTouchingLure(false);
     predatorSwitch.checked = false;
     manualPoint = ballHome;
     lastInteraction = -Infinity;
@@ -301,36 +441,53 @@ function start(ctx: CanvasRenderingContext2D) {
     setPaused(reducedMotion.matches);
   });
 
+  lure.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') setHoveringLure(true);
+  });
+  lure.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'touch') setHoveringLure(false);
+  });
+  scene.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') setHoveringLure(false);
+  }, {capture: true});
+
+  axisButtons.forEach((button, index) => {
+    const axis = index as Axis;
+    button.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0 || ballDrag || activePointer) return;
+      const point = ballPosition(clock);
+      manualPoint = point;
+      predatorSwitch.checked = false;
+      ballDrag = {id: event.pointerId, axis, x: event.clientX, y: event.clientY, point, handle: axisHandles[axis]};
+      ballHint.hidden = true;
+      lure.classList.add('is-dragging');
+      button.classList.add('is-active');
+      button.setPointerCapture(event.pointerId);
+      needsPaint = true;
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (ballDrag?.id !== event.pointerId) return;
+      const {x, y, unitsPerPixel} = ballDrag.handle;
+      const pixels = (event.clientX - ballDrag.x) * x + (event.clientY - ballDrag.y) * y;
+      moveBallOnAxis(ballDrag.point, axis, pixels * unitsPerPixel);
+    });
+    button.addEventListener('lostpointercapture', (event) => {
+      if (ballDrag?.id !== event.pointerId) return;
+      ballDrag = null;
+      lure.classList.remove('is-dragging');
+      button.classList.remove('is-active');
+      needsPaint = true;
+    });
+    button.addEventListener('keydown', (event) => {
+      const direction = Number(event.key === 'ArrowUp' || event.key === 'ArrowRight') -
+        Number(event.key === 'ArrowDown' || event.key === 'ArrowLeft');
+      if (!direction || ballDrag) return;
+      event.preventDefault();
+      moveBallOnAxis(ballPosition(clock), axis, direction * (event.shiftKey ? 0.45 : 0.15));
+    });
+  });
   ball.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    const position = ballPosition(clock);
-    const bounds = ball.getBoundingClientRect();
-    manualPoint = position;
-    predatorSwitch.checked = false;
-    ballDrag = {
-      id: event.pointerId,
-      offsetX: event.clientX - (bounds.left + bounds.width / 2),
-      offsetY: event.clientY - (bounds.top + bounds.height / 2),
-      depth: makeProjection()(...position).depth,
-    };
-    ballHint.hidden = true;
-    ball.classList.add('is-dragging');
-    ball.setPointerCapture(event.pointerId);
-    needsPaint = true;
-  });
-  ball.addEventListener('pointermove', (event) => {
-    if (ballDrag?.id !== event.pointerId) return;
-    const bounds = scene.getBoundingClientRect();
-    placeBall(
-      event.clientX - bounds.left - ballDrag.offsetX,
-      event.clientY - bounds.top - ballDrag.offsetY,
-      ballDrag.depth,
-    );
-  });
-  ball.addEventListener('lostpointercapture', () => {
-    ballDrag = null;
-    ball.classList.remove('is-dragging');
-    needsPaint = true;
+    if (event.isPrimary && event.pointerType === 'touch') setTouchingLure(!touchingLure);
   });
   ball.addEventListener('click', (event) => {
     if (event.detail === 0) placeBall(width * 0.5, height * 0.48, 0);
@@ -346,7 +503,8 @@ function start(ctx: CanvasRenderingContext2D) {
   });
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || ballDrag) return;
+    setTouchingLure(false);
     activePointer = {id: event.pointerId, x: event.clientX, y: event.clientY, travelled: 0};
     canvas.setPointerCapture(event.pointerId);
   });
@@ -356,7 +514,7 @@ function start(ctx: CanvasRenderingContext2D) {
     activePointer.travelled += Math.hypot(dx, dy);
     activePointer.x = event.clientX;
     activePointer.y = event.clientY;
-    if (activePointer.travelled >= 6) moveCamera(dx * 0.008, dy * 0.008);
+    if (activePointer.travelled >= 6) moveCamera(dx * 0.008, -dy * 0.008);
   });
   canvas.addEventListener('pointerup', (event) => {
     if (!activePointer || activePointer.id !== event.pointerId) return;

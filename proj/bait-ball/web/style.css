@@ -58,14 +58,17 @@ h1 { margin: 0; font-size: clamp(2.15rem, 3.3vw, 3.125rem); line-height: 1.13; l
 canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 canvas:active { cursor: grabbing; }
 canvas:focus-visible { outline-offset: -4px; }
+.lure-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
 .lure {
-  --diameter: 32px;
   position: absolute;
   left: 0;
   top: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
   width: 54px;
   height: 54px;
   border: 0;
@@ -73,35 +76,11 @@ canvas:focus-visible { outline-offset: -4px; }
   border-radius: 50%;
   background: transparent;
   transform: translate3d(var(--x, 0px), var(--y, 0px), 0) translate(-50%, -50%);
+  pointer-events: auto;
   touch-action: none;
-  cursor: grab;
 }
 .lure[hidden] { display: none; }
-.lure.is-dragging { cursor: grabbing; }
 .lure:focus-visible { outline-color: #ffd0b0; }
-.lure-sphere {
-  position: relative;
-  display: block;
-  width: var(--diameter);
-  height: var(--diameter);
-  border: 1px solid #ffc5a179;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 27%, #fff5d1 0%, #ffb379 21%, #fa6449 49%, #b72c2a 76%, #68192e 100%);
-  box-shadow: 0 0 23px #f571565e, inset 0 -3px 5px #7d203733;
-  pointer-events: none;
-}
-.lure-sphere::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border: 1px solid #ffac9461;
-  border-radius: 50%;
-  transition: transform .16s, border-color .16s;
-}
-.lure:hover .lure-sphere::after, .lure.is-dragging .lure-sphere::after {
-  transform: scale(1.22);
-  border-color: #ffc5a1ac;
-}
 .lure-hint {
   pointer-events: none;
   position: absolute;
@@ -116,6 +95,55 @@ canvas:focus-visible { outline-offset: -4px; }
   background: #24171cec;
   font-size: .8125rem;
 }
+.lure-axis {
+  position: absolute;
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  width: var(--length, 0px);
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--axis-color);
+  transform: translateY(-50%) rotate(var(--angle, 0deg));
+  transform-origin: left center;
+  visibility: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.lure-axis[data-axis="x"] { --axis-color: #ff8e9b; }
+.lure-axis[data-axis="y"] { --axis-color: #9ce7a9; }
+.lure-axis[data-axis="z"] { --axis-color: #8ec9ff; }
+.lure-axis::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto 0;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 5px #050c13;
+}
+.lure-axis span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 100%;
+  top: 50%;
+  width: 25px;
+  height: 25px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #081722;
+  font: 700 .8125rem var(--mono);
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--angle)));
+}
+.lure-controls:is(.is-hovered, :has(:focus-visible), .is-open, .is-dragging) .lure-axis {
+  visibility: visible;
+  pointer-events: auto;
+}
+.lure-controls:is(.is-hovered, :has(:focus-visible), .is-open, .is-dragging) .lure-hint { visibility: hidden; }
+.lure-axis:is(:hover, :focus-visible, .is-active) span { color: #081722; background: var(--axis-color); }
+.lure-controls.is-dragging .lure-axis:not(.is-active) { opacity: .42; }
+.lure-axis.is-active { z-index: 1; cursor: grabbing; }
 .scene-top, .scene-bottom { position: absolute; left: 19px; right: 19px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .scene-top, .scene-bottom { z-index: 2; }
 .scene-top { top: 18px; }
@@ -150,7 +178,7 @@ canvas:focus-visible { outline-offset: -4px; }
 .gesture span + span::before { content: "·"; color: #6b879a; margin-right: 10px; }
 .touch-gesture { display: none; }
 @media (pointer: coarse) {
-  .wheel-gesture { display: none; }
+  .mouse-gesture { display: none; }
   .touch-gesture { display: inline; }
 }
 .disturb-button { color: #f4aa96; background: #241c22; border-color: #593c40; }

@@ -226,6 +226,7 @@ const threat = (ctx: Context, point: Point, opacity: number, seconds: number) =>
 const lightPalette = ['44,135,179', '84,197,223', '166,234,242', '154,238,214'];
 const bodyPalette = ['101,170,185', '150,215,230', '225,251,245', '172,243,220'];
 const depthLevels = 5;
+const depthLevel = (depth: number) => clamp(Math.floor(2.3 - depth * 1.08), 0, depthLevels - 1);
 
 const appendFish = (body: Path2D, head: Point, back: Point, size: number, bend: number) => {
   const dx = head.x - back.x, dy = head.y - back.y;
@@ -302,10 +303,11 @@ type SchoolView = {
   predator: Vector | null;
   predOpacity: number;
   vivid?: boolean;
+  depthObject?: {depth: number; draw: () => void};
 };
 
 export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
-  width, height, simTime, trailLength, glow, solidBodies, predator: threatPosition, predOpacity, vivid = false,
+  width, height, simTime, trailLength, glow, solidBodies, predator: threatPosition, predOpacity, vivid = false, depthObject,
 }: SchoolView) => {
   const current = flock.sample(simTime);
   const history = glow > 0.01
@@ -314,7 +316,10 @@ export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
   const predator = predOpacity > 0 && threatPosition ? project(...threatPosition) : null;
   if (predator && predator.depth > 0) threat(ctx, predator, predOpacity, simTime);
 
-  const layerCount = lightPalette.length * depthLevels;
+  const colors = lightPalette.length;
+  const layerCount = colors * (depthLevels + Number(Boolean(depthObject)));
+  // Split the object's depth bucket so fish in that bucket can pass on either side.
+  const firstFrontLayer = depthObject ? (depthLevel(depthObject.depth) + 1) * colors : layerCount;
   const bodies = Array.from({length: layerCount}, () => new Path2D());
   const trails = Array.from({length: layerCount}, () => new Path2D());
   const lights = Array.from({length: layerCount}, () => new Path2D());
@@ -329,7 +334,7 @@ export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
     const p = project(x, y, z);
     if (p.x < -35 || p.x > width + 35 || p.y < -35 || p.y > height + 35) continue;
     const alert = mix(current.before.alarm[i], current.after.alarm[i], current.fraction);
-    const depth = clamp(Math.floor(2.3 - p.depth * 1.08), 0, depthLevels - 1);
+    const depth = depthLevel(p.depth);
     const vx = mix(current.before.velocity[at], current.after.velocity[at], current.fraction);
     const vy = mix(current.before.velocity[at + 1], current.after.velocity[at + 1], current.fraction);
     const vz = mix(current.before.velocity[at + 2], current.after.velocity[at + 2], current.fraction);
@@ -338,7 +343,8 @@ export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
     const roll = Math.sin(simTime * (9.0 + (i % 11) * 0.35) + i * 2.399);
     const reflection = Math.abs(vx * 0.44 - vy * 0.62 + vz * 0.53) / speed + roll * 0.1 + alert * 0.42;
     const color = alert > 0.23 && i % 3 === 0 ? 3 : reflection > 0.87 ? 2 : reflection > 0.44 ? 1 : 0;
-    const bin = depth * lightPalette.length + color;
+    const front = depthObject !== undefined && p.depth < depthObject.depth;
+    const bin = (depth + Number(front)) * colors + color;
     const individualSize = (0.83 + (i % 17) * 0.022 + (i % 71 === 0 ? 0.59 : 0)) * sizeScale;
 
     if (solidBodies || i % 5 !== 0) {
@@ -363,23 +369,26 @@ export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
     }
   }
 
-  for (let i = 0; i < layerCount; i++) {
-    const depth = Math.floor(i / lightPalette.length);
-    const color = i % bodyPalette.length;
-    const rgb = vivid && color === 3 ? '243,191,151' : bodyPalette[color];
-    const alpha = (0.37 + depth * 0.1) * (1 - glow * (vivid ? 0.27 : 0.53));
-    ctx.fillStyle = `rgba(${rgb},${alpha})`;
-    ctx.fill(bodies[i], 'nonzero');
-  }
+  const layerDepth = (layer: number) => Math.floor(layer / colors) - Number(layer >= firstFrontLayer);
 
-  if (history.length) {
+  function paintLayers(from: number, to: number) {
+    for (let i = from; i < to; i++) {
+      const depth = layerDepth(i);
+      const color = i % colors;
+      const rgb = vivid && color === 3 ? '243,191,151' : bodyPalette[color];
+      const alpha = (0.37 + depth * 0.1) * (1 - glow * (vivid ? 0.27 : 0.53));
+      ctx.fillStyle = `rgba(${rgb},${alpha})`;
+      ctx.fill(bodies[i], 'nonzero');
+    }
+
+    if (!history.length) return;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    for (let i = 0; i < layerCount; i++) {
-      const depth = Math.floor(i / lightPalette.length);
-      const color = i % lightPalette.length;
+    for (let i = from; i < to; i++) {
+      const depth = layerDepth(i);
+      const color = i % colors;
       const rgb = vivid && color === 3 ? '235,156,112' : lightPalette[color];
       ctx.strokeStyle = `rgba(${rgb},${(0.017 + depth * 0.009) * glow})`;
       ctx.lineWidth = 3.5 + depth * 0.95;
@@ -391,6 +400,12 @@ export const drawSchool = (ctx: Context, flock: Flock, project: Project, {
       ctx.fill(lights[i]);
     }
     ctx.restore();
+  }
+
+  paintLayers(0, firstFrontLayer);
+  if (depthObject) {
+    depthObject.draw();
+    paintLayers(firstFrontLayer, layerCount);
   }
 
   if (predator && predator.depth <= 0) threat(ctx, predator, predOpacity, simTime);

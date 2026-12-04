@@ -16,7 +16,7 @@ npm run render -w bait-ball
 
 ## 互动网页
 
-`npm run web -w bait-ball` 构建并启动本地预览。`npm run build:web -w bait-ball` 只生成 `web/dist/index.html`，这个 HTML 可以直接离线打开。拖动红色小球可实时改变鱼群的游动，也可以点击水域放置小球，或在小球获得焦点后用方向键移动。拖动空白水域可旋转视角。
+`npm run web -w bait-ball` 构建并启动本地预览。`npm run build:web -w bait-ball` 只生成 `web/dist/index.html`，这个 HTML 可以直接离线打开。悬停或轻触红色小球会显示 X、Y、Z 手柄，拖动一个手柄即可沿对应的轴移动小球。也可以点击水域放置小球，或在小球获得焦点后用方向键移动。拖动空白水域可旋转视角。
 
 ## 调整
 
