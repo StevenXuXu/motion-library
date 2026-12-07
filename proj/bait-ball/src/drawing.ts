@@ -5,6 +5,9 @@ type Point = {x: number; y: number; depth: number; scale: number};
 type Project = (x: number, y: number, z: number) => Point;
 export type Shot = 'opening' | 'pressure' | 'reveal' | 'ending' | Rule;
 
+const WIDTH = 1920;
+const HEIGHT = 1080;
+
 const sky = (() => {
   const random = generator(1539);
   return Array.from({length: 350}, () => ({
@@ -15,6 +18,84 @@ const sky = (() => {
     alpha: 0.14 + random() * 0.42,
   }));
 })();
+
+// A few large, out-of-focus particles in the foreground give the water depth.
+const motes = (() => {
+  const random = generator(4211);
+  return Array.from({length: 13}, () => ({
+    x: random() * 2100 - 90,
+    y: random() * 1240 - 80,
+    radius: 7 + random() * 17,
+    drift: 5 + random() * 9,
+    phase: random() * Math.PI * 2,
+    alpha: 0.028 + random() * 0.04,
+  }));
+})();
+
+// Light shafts are pre-rendered once, then drawn additively with a slow sway.
+const shafts = [
+  {offset: -430, width: 190, length: 1010, phase: 0.4, alpha: 0.05},
+  {offset: -120, width: 330, length: 1150, phase: 2.1, alpha: 0.066},
+  {offset: 190, width: 170, length: 930, phase: 4.0, alpha: 0.046},
+  {offset: 450, width: 250, length: 1070, phase: 5.3, alpha: 0.052},
+];
+let shaftSprites: HTMLCanvasElement[] | null = null;
+
+const buildShaftSprites = () => shafts.map(({width, length}) => {
+  const pad = 24;
+  const sprite = document.createElement('canvas');
+  sprite.width = Math.ceil(width + pad * 2);
+  sprite.height = Math.ceil(length);
+  const g = sprite.getContext('2d');
+  if (!g) return sprite;
+  const across = g.createLinearGradient(pad, 0, pad + width, 0);
+  across.addColorStop(0, 'rgba(140,206,228,0)');
+  across.addColorStop(0.5, 'rgba(140,206,228,1)');
+  across.addColorStop(1, 'rgba(140,206,228,0)');
+  g.fillStyle = across;
+  g.fillRect(pad, 0, width, length);
+  g.globalCompositeOperation = 'destination-in';
+  const down = g.createLinearGradient(0, 0, 0, length);
+  down.addColorStop(0, 'rgba(0,0,0,1)');
+  down.addColorStop(0.5, 'rgba(0,0,0,0.42)');
+  down.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = down;
+  g.fillRect(0, 0, sprite.width, length);
+  return sprite;
+});
+
+// Fine film grain, applied over the finished frame, keeps the dark gradients
+// from banding in the encoded video.
+const grainPatterns = new WeakMap<Context, CanvasPattern>();
+const grain = (ctx: Context, time: number) => {
+  let pattern = grainPatterns.get(ctx);
+  if (!pattern) {
+    const size = 160;
+    const tile = document.createElement('canvas');
+    tile.width = size;
+    tile.height = size;
+    const g = tile.getContext('2d');
+    if (!g) return;
+    const image = g.createImageData(size, size);
+    const random = generator(7919);
+    for (let i = 0; i < size * size; i++) {
+      const value = random();
+      image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = value > 0.5 ? 255 : 0;
+      image.data[i * 4 + 3] = Math.abs(value - 0.5) * 2 * 4;
+    }
+    g.putImageData(image, 0, 0);
+    const created = ctx.createPattern(tile, 'repeat');
+    if (!created) return;
+    pattern = created;
+    grainPatterns.set(ctx, created);
+  }
+  const step = Math.floor(time * 30);
+  ctx.save();
+  ctx.translate(-(step * 53) % 160, -(step * 97) % 160);
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, WIDTH + 160, HEIGHT + 160);
+  ctx.restore();
+};
 
 export const projectCamera = (cx: number, cy: number, zoom: number, yaw: number, pitch: number): Project => {
   const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
@@ -34,7 +115,7 @@ const line = (ctx: Context, a: Point, b: Point) => {
   ctx.lineTo(b.x, b.y);
 };
 
-const haze = (ctx: Context, x: number, y: number, radius: number, color: string, alpha: number) => {
+export const haze = (ctx: Context, x: number, y: number, radius: number, color: string, alpha: number) => {
   const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
   gradient.addColorStop(0, `rgba(${color},${alpha})`);
   gradient.addColorStop(0.42, `rgba(${color},${alpha * 0.35})`);
@@ -43,18 +124,57 @@ const haze = (ctx: Context, x: number, y: number, radius: number, color: string,
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 };
 
+// `unit` scales the shafts from the 1080-pixel reference height to the canvas.
+export const drawLightShafts = (ctx: Context, time: number, cx: number, energy: number, unit = 1) => {
+  const sprites = shaftSprites ??= buildShaftSprites();
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  shafts.forEach(({offset, phase, alpha}, i) => {
+    const sway = Math.sin(time * 0.17 + phase) * 46;
+    ctx.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(time * 0.29 + phase * 1.7)) * (0.62 + energy * 0.38);
+    ctx.save();
+    ctx.translate(cx + (offset + sway) * unit, -40 * unit);
+    ctx.rotate(-0.2 + Math.sin(time * 0.11 + phase) * 0.03);
+    ctx.scale(unit, unit);
+    ctx.drawImage(sprites[i], -sprites[i].width / 2, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+};
+
 const background = (ctx: Context, time: number, cx: number, cy: number, energy: number) => {
-  ctx.fillStyle = '#03080f';
-  ctx.fillRect(0, 0, 1920, 1080);
+  // Light falls from the surface: brighter water above, ink below.
+  const water = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  water.addColorStop(0, '#051a27');
+  water.addColorStop(0.46, '#030d17');
+  water.addColorStop(1, '#010509');
+  ctx.fillStyle = water;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
   haze(ctx, cx, cy, 990, '13, 57, 77', 0.34 + energy * 0.2);
   haze(ctx, cx + 280, cy - 180, 640, '21, 72, 97', 0.09 + energy * 0.18);
+  haze(ctx, cx * 0.92, -170, 980, '38, 118, 148', 0.2 + energy * 0.08);
+  drawLightShafts(ctx, time, cx, energy);
+
   for (const speck of sky) {
     const x = (speck.x + time * (3 + 2 * speck.radius) + 2010) % 2010 - 45;
     const y = speck.y + Math.sin(time * 0.3 + speck.phase) * 14;
     const glint = 0.62 + 0.38 * Math.cos(time * 0.8 + speck.phase);
     ctx.fillStyle = `rgba(123,188,207,${speck.alpha * glint * (0.29 + energy * 0.49)})`;
-    ctx.fillRect(x, y, speck.radius, speck.radius);
+    ctx.beginPath();
+    ctx.arc(x, y, speck.radius * 0.62, 0, Math.PI * 2);
+    ctx.fill();
   }
+  for (const mote of motes) {
+    const x = (mote.x + time * mote.drift + 2100) % 2100 - 90;
+    const y = mote.y + Math.sin(time * 0.21 + mote.phase) * 26;
+    haze(ctx, x, y, mote.radius, '150,212,230', mote.alpha * (0.7 + 0.3 * Math.sin(time * 0.5 + mote.phase)));
+  }
+
+  const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.48, 520, WIDTH / 2, HEIGHT * 0.48, 1180);
+  vignette.addColorStop(0, 'rgba(0,3,8,0)');
+  vignette.addColorStop(1, 'rgba(0,3,8,0.6)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
 };
 
 const cage = (ctx: Context, project: Project, opacity: number) => {
@@ -64,18 +184,24 @@ const cage = (ctx: Context, project: Project, opacity: number) => {
     project(-4.3, -2.35, 2.8), project(4.3, -2.35, 2.8),
     project(4.3, 2.35, 2.8), project(-4.3, 2.35, 2.8),
   ];
-  ctx.lineWidth = 1.45;
-  ctx.strokeStyle = `rgba(99,153,178,${opacity * 0.33})`;
-  ctx.beginPath();
+  // Edges recede into the water: near lines are crisp, far ones fade.
+  const fade = (depth: number) => clamp(0.16 + (3.2 - depth) * 0.131, 0.12, 1);
+  const edge = (a: Point, b: Point, strength: number) => {
+    const stroke = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+    stroke.addColorStop(0, `rgba(104,158,184,${opacity * strength * fade(a.depth)})`);
+    stroke.addColorStop(1, `rgba(104,158,184,${opacity * strength * fade(b.depth)})`);
+    ctx.strokeStyle = stroke;
+    ctx.beginPath();
+    line(ctx, a, b);
+    ctx.stroke();
+  };
+  ctx.lineWidth = 1.25;
   for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 5], [2, 6], [3, 7], [4, 5], [5, 6], [6, 7], [7, 4]]) {
-    line(ctx, vertices[a], vertices[b]);
+    edge(vertices[a], vertices[b], 0.34);
   }
-  ctx.stroke();
-  ctx.strokeStyle = `rgba(99,153,178,${opacity * 0.12})`;
-  ctx.beginPath();
-  for (let x = -3.5; x <= 4; x++) line(ctx, project(x, -2.35, -2.8), project(x, -2.35, 2.8));
-  for (let z = -2; z <= 2; z++) line(ctx, project(-4.3, -2.35, z), project(4.3, -2.35, z));
-  ctx.stroke();
+  ctx.lineWidth = 1;
+  for (let x = -3.5; x <= 4; x++) edge(project(x, -2.35, -2.8), project(x, -2.35, 2.8), 0.13);
+  for (let z = -2; z <= 2; z++) edge(project(-4.3, -2.35, z), project(4.3, -2.35, z), 0.13);
 };
 
 const arrow = (ctx: Context, a: Point, b: Point, color: string, opacity: number, weight = 2) => {
@@ -83,12 +209,14 @@ const arrow = (ctx: Context, a: Point, b: Point, color: string, opacity: number,
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.lineWidth = weight;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = color;
   ctx.beginPath();
   line(ctx, a, b);
-  ctx.moveTo(b.x - 13 * Math.cos(angle - 0.45), b.y - 13 * Math.sin(angle - 0.45));
+  ctx.moveTo(b.x - 12 * Math.cos(angle - 0.42), b.y - 12 * Math.sin(angle - 0.42));
   ctx.lineTo(b.x, b.y);
-  ctx.lineTo(b.x - 13 * Math.cos(angle + 0.45), b.y - 13 * Math.sin(angle + 0.45));
+  ctx.lineTo(b.x - 12 * Math.cos(angle + 0.42), b.y - 12 * Math.sin(angle + 0.42));
   ctx.stroke();
   ctx.restore();
 };
@@ -191,9 +319,12 @@ export const drawRule = (ctx: Context, shot: Rule, time: number) => {
     fish(ctx, center, project(-Math.cos(angle), -Math.sin(angle), 0), 2.05, accent, 1, time * 16);
   }
 
-  ctx.font = '19px "SF Mono", monospace';
-  ctx.fillStyle = 'rgba(174,216,227,0.78)';
+  ctx.font = '500 17px "SF Mono", "PingFang SC", monospace';
+  ctx.letterSpacing = '3px';
+  ctx.fillStyle = 'rgba(174,216,227,0.7)';
   ctx.fillText(shot === 'cohesion' ? '局部质心' : '感知范围', center.x + 90, center.y + 261);
+  ctx.letterSpacing = '0px';
+  grain(ctx, time);
 };
 
 const threat = (ctx: Context, point: Point, opacity: number, seconds: number) => {
@@ -291,6 +422,7 @@ export const drawBall = (ctx: Context, shot: Shot, time: number, flock: Flock, t
     predator: predatorAt(simTime),
     predOpacity,
   });
+  grain(ctx, time);
 };
 
 type SchoolView = {

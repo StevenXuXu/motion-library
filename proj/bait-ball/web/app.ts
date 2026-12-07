@@ -1,4 +1,4 @@
-import {drawSchool, projectCamera} from '../src/drawing';
+import {drawLightShafts, drawSchool, haze, projectCamera} from '../src/drawing';
 import {clamp, defaultParticleCount, Flock, generator, mix, smooth, type LiveControls, type Vector} from '../src/flock';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -76,6 +76,11 @@ function start(ctx: CanvasRenderingContext2D) {
   const random = generator(3176);
   const specks = Array.from({length: 117}, () => ({
     x: random(), y: random(), opacity: 0.09 + random() * 0.27, size: 0.42 + random() ** 3 * 1.25,
+  }));
+  // A few large, out-of-focus particles in the foreground give the water depth.
+  const motes = Array.from({length: 9}, () => ({
+    x: random(), y: random(), radius: 6 + random() * 12, drift: 0.6 + random(),
+    phase: random() * Math.PI * 2, alpha: 0.03 + random() * 0.04,
   }));
 
   function patrolPosition(time: number): Vector {
@@ -162,40 +167,55 @@ function start(ctx: CanvasRenderingContext2D) {
   }
 
   function drawWater(project: ReturnType<typeof projectCamera>) {
-    ctx.fillStyle = '#040b14';
+    // Light falls from the surface: brighter water above, ink below.
+    const water = ctx.createLinearGradient(0, 0, 0, height);
+    water.addColorStop(0, '#051a27');
+    water.addColorStop(0.46, '#030d17');
+    water.addColorStop(1, '#010509');
+    ctx.fillStyle = water;
     ctx.fillRect(0, 0, width, height);
-    const radius = Math.max(width * 0.65, height * 0.83);
-    const wash = ctx.createRadialGradient(width * 0.48, height * 0.44, 0, width * 0.48, height * 0.44, radius);
-    wash.addColorStop(0, '#122f3f');
-    wash.addColorStop(0.47, '#0a1b28');
-    wash.addColorStop(1, '#06101b');
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, width, height);
+    haze(ctx, width * 0.5, height * 0.48, Math.max(width * 0.65, height * 0.83), '13, 57, 77', 0.44);
+    haze(ctx, width * 0.5, -height * 0.16, Math.max(width * 0.55, height * 0.9), '38, 118, 148', 0.22);
+    drawLightShafts(ctx, clock, width * 0.5, 0.9, height / 1080);
 
     for (const speck of specks) {
       const x = ((speck.x + clock * 0.0035 * speck.size) % 1) * width;
       const y = speck.y * height + Math.sin(speck.x * 17 + clock * 0.5) * 4;
       ctx.fillStyle = `rgba(121,186,209,${speck.opacity})`;
-      ctx.fillRect(x, y, speck.size, speck.size);
+      ctx.beginPath();
+      ctx.arc(x, y, speck.size * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const mote of motes) {
+      const x = ((mote.x + clock * 0.003 * mote.drift) % 1) * width;
+      const y = mote.y * height + Math.sin(clock * 0.21 + mote.phase) * 14;
+      haze(ctx, x, y, mote.radius, '150,212,230', mote.alpha * (0.7 + 0.3 * Math.sin(clock * 0.5 + mote.phase)));
     }
 
-    ctx.beginPath();
+    // Floor lines recede into the water: near lines are crisp, far ones fade.
+    const fade = (depth: number) => clamp(0.14 + (5.5 - depth) * 0.078, 0.12, 1);
+    const rule = (a: ProjectPoint, b: ProjectPoint) => {
+      const stroke = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      stroke.addColorStop(0, `rgba(104,158,184,${0.2 * fade(a.depth)})`);
+      stroke.addColorStop(1, `rgba(104,158,184,${0.2 * fade(b.depth)})`);
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    };
     ctx.lineWidth = 1;
-    ctx.strokeStyle = '#5a9bb420';
     for (let mark = -5; mark <= 5; mark++) {
-      const x1 = project(mark, -2.22, -5.5), x2 = project(mark, -2.22, 5.5);
-      const z1 = project(-5.5, -2.22, mark), z2 = project(5.5, -2.22, mark);
-      ctx.moveTo(x1.x, x1.y);
-      ctx.lineTo(x2.x, x2.y);
-      ctx.moveTo(z1.x, z1.y);
-      ctx.lineTo(z2.x, z2.y);
+      rule(project(mark, -2.22, -5.5), project(mark, -2.22, 5.5));
+      rule(project(-5.5, -2.22, mark), project(5.5, -2.22, mark));
     }
-    ctx.stroke();
-    const floorFade = ctx.createLinearGradient(0, height * 0.72, 0, height);
-    floorFade.addColorStop(0, '#06101a00');
-    floorFade.addColorStop(1, '#06101acc');
-    ctx.fillStyle = floorFade;
-    ctx.fillRect(0, height * 0.72, width, height * 0.28);
+
+    const reach = Math.hypot(width, height) * 0.62;
+    const vignette = ctx.createRadialGradient(width * 0.5, height * 0.48, reach * 0.42, width * 0.5, height * 0.48, reach);
+    vignette.addColorStop(0, 'rgba(0,3,8,0)');
+    vignette.addColorStop(1, 'rgba(0,3,8,0.6)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, width, height);
   }
 
   function drawLure(now: number, project: ReturnType<typeof projectCamera>, point: ProjectPoint) {
