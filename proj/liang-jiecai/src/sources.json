@@ -1,0 +1,104 @@
+{
+  "AP1": {
+    "name": "美联社（案情）",
+    "date": "12 月 5 日",
+    "url": "https://apnews.com/article/new-york-subway-attack-charges-death-f436c9c9b65d2c1e8428286f1fcf9c81",
+    "supports": "年龄、下班回家途中遇袭、送医后身亡。"
+  },
+  "AP2": {
+    "name": "美联社（社区与调查）",
+    "date": "12 月 8 日",
+    "url": "https://apnews.com/article/jacky-liang-new-york-subway-asian-american-c902a8190b87fc07cb9d7acd4c040b0c",
+    "supports": "遇袭九天后去世、调查仍在进行、纽约社区游行。"
+  },
+  "AP3": {
+    "name": "美联社（地铁巡逻）",
+    "date": "12 月 8 日",
+    "url": "https://apnews.com/article/china-new-york-subway-attack-chef-liang-anger-54fae0ce90b296b29226c28eea42cf95",
+    "supports": "冲突由车厢延续到站台、两人被指在站台施袭、纽约州长宣布新增巡逻覆盖 35 站。"
+  },
+  "ABC1": {
+    "name": "ABC7 纽约（案发影像）",
+    "date": "12 月 3 日",
+    "url": "https://abc7ny.com/amp/post/brooklyn-subway-attack-video-shows-lead-beating-jacky-jie-cai-liang/20116071/",
+    "supports": "布鲁克林 D 线、车厢里帽子被打掉、梁杰财试图离开列车。"
+  },
+  "ABC2": {
+    "name": "ABC7 纽约（法医与游行）",
+    "date": "12 月 6 日",
+    "url": "https://abc7.com/amp/post/family-jacky-jie-cai-liang-joins-brooklyn-new-york-march-chef-dies-subway-attack/20125561/",
+    "supports": "法医认定他杀及具体死因、纽约市民游行。"
+  },
+  "DA": {
+    "name": "布鲁克林地区检察官办公室",
+    "date": "12 月 4 日",
+    "url": "https://www.brooklynda.org/2026/12/04/statement-by-brooklyn-da-eric-gonzalez-following-todays-death-of-jacky-jie-cai-liang/",
+    "supports": "官方声明确认死亡、案发日期，以及 17 岁被告所受的最初最高指控。"
+  },
+  "DOC": {
+    "name": "纽约移民记事网 Documented",
+    "date": "12 月 8 日",
+    "url": "https://documentedny.com/2026/12/08/chinese-language-upgraded-murder-charges-subway-attack/",
+    "supports": "记者旁听家庭法院听证。报道检方对车厢冲突的描述、三人的最新指控、17 岁被告 12 月 14 日预计提讯及管辖权待定。"
+  },
+  "N12": {
+    "name": "News 12 纽约",
+    "date": "12 月 7 日",
+    "url": "https://bronx.news12.com/2026/12/07/a-17-year-old-is-indicted-on-murder-charges-in-the-chinese-chefs-nyc-subway-beating-death/5xmxsB1wK4ar97XRZ5kSo5",
+    "supports": "家庭法院听证、两名较年轻被告的最新指控及检察官对偏见证据的回应。"
+  },
+  "WP": {
+    "name": "《华盛顿邮报》",
+    "date": "12 月 7 日",
+    "url": "https://www.washingtonpost.com/nation/2026/12/07/17-year-old-indicted-murder-charge-new-york-beating-death-chinese-chef/",
+    "supports": "检方宣布大陪审团以谋杀等罪名起诉 17 岁被告。"
+  },
+  "SOUTH": {
+    "name": "南方都市报 / 南方网",
+    "date": "12 月 8 日",
+    "url": "https://news.southcn.com/node_17a07e5926/01dc417809.shtml",
+    "supports": "梁杰财为广东江门恩平人。"
+  },
+  "BBC2": {
+    "name": "BBC News 中文 / YouTube",
+    "date": "12 月 6 日",
+    "url": "https://www.youtube.com/watch?v=KnLtlCTr_kE",
+    "supports": "纽约市民游行悼念的现场报道。"
+  },
+  "QL": {
+    "name": "中国侨联",
+    "date": "12 月 8 日",
+    "url": "https://www.chinaql.org/n1/2026/1208/c419643-40847891.html",
+    "supports": "官方声明确认致电家属慰问，呼吁美方依法公正处理。"
+  },
+  "DY": {
+    "name": "中国新闻网 / 抖音",
+    "date": "12 月 9 日",
+    "url": "https://jingxuan.douyin.com/m/video/7716965463263055147",
+    "supports": "中国新闻网在抖音对侨联声明的报道。"
+  },
+  "GFM": {
+    "name": "家属发起的 GoFundMe 募款",
+    "date": "12 月 9 日核对",
+    "url": "https://www.gofundme.com/f/help-liang-jiecais-family-after-the-brutal-brooklyn-subway",
+    "supports": "梁杰财的表亲 Jiming Wu 发起募款。北京时间 12 月 9 日核对时页面显示已筹 9,084,825 美元，口播采用超过 900 万美元。"
+  },
+  "TIME": {
+    "name": "《时代》",
+    "date": "12 月 8 日",
+    "url": "https://time.com/article/2026/12/08/jacky-liang-subway-killing-calls-for-harsh-punishment-trump-china-minors-crime-asian-violence/",
+    "supports": "援引特朗普对记者的发言，确认他谴责袭击并称年纪最小的涉案少年应付出更大代价。"
+  },
+  "VOA": {
+    "name": "美国之音",
+    "date": "12 月 9 日",
+    "url": "https://www.voachinese.com/a/exclusive-interview-jie-cai-liang-lawyer-20261208/8232596.html",
+    "supports": "报道特朗普于 12 月 7 日晚回应记者及家属律师的回应。"
+  },
+  "NYCM": {
+    "name": "纽约市长办公室",
+    "date": "12 月 6 日",
+    "url": "https://www.nyc.gov/mayors-office/news/2026/12/statement-from-mayor-mamdani",
+    "supports": "曼达尼声明称，特朗普同意了为梁杰财家属发放签证的请求。"
+  }
+}

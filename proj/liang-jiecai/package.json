@@ -1,0 +1,17 @@
+{
+  "name": "liang-jiecai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "梁杰财纽约地铁遇害案，两分钟口播项目",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render LiangJiecai out/liang-jiecai-bgm.mp4",
+    "render:landscape": "remotion render LiangJiecaiLandscape out/liang-jiecai-landscape.mp4",
+    "prepare:voice": "node scripts/prepare-voice.mjs",
+    "prepare:footage": "node scripts/prepare-footage.mjs",
+    "render:nobgm": "remotion render LiangJiecai out/liang-jiecai.mp4 --props=props-nobgm.json",
+    "prepare:music": "node scripts/prepare-music.mjs"
+  }
+}
