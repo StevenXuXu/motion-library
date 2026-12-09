@@ -10,7 +10,7 @@ const out = path.join(root, 'public/audio');
 const force = process.argv.includes('--force');
 const tts = createTtsClient();
 const generation = {
-  provider: 'Qwen-TTS',
+  provider: tts.provider === 'qwen-tts' ? 'Qwen-TTS' : tts.provider,
   endpoint: tts.config.endpoint,
   model: tts.config.model,
   voice: tts.config.voice,
@@ -56,7 +56,7 @@ try {
 
 // Stage the entire generation before publishing any clip. A failed API request
 // leaves the previous complete narration and manifest available for preview.
-const staging = await fs.mkdtemp(path.join(out, '.qwen-tts-'));
+const staging = await fs.mkdtemp(path.join(out, `.${tts.provider}-`));
 const manifest = [];
 const generated = [];
 try {

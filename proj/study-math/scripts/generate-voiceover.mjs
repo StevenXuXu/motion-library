@@ -358,7 +358,7 @@ const narrationJson = {
   sceneDurations,
   totalDurationFrames,
   totalDurationSec: Number(totalDurationSec.toFixed(3)),
-  provider: 'qwen-tts',
+  provider: tts.provider,
   model: tts.config.model,
   voice: tts.config.voice,
   rate: RATE,

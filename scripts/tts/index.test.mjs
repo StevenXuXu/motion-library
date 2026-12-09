@@ -37,8 +37,15 @@ async function fixture(t) {
     const mode = url.searchParams.get('mode');
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
-    requests.push({path: url.pathname, headers: req.headers, body: Buffer.concat(chunks).toString()});
+    requests.push({path: url.pathname, format: url.searchParams.get('output_format'), method: req.method, headers: req.headers, body: Buffer.concat(chunks).toString()});
     if (mode === 'slow') return;
+    if (url.pathname.startsWith('/v1/text-to-speech/')) {
+      if (mode === 'http-error') return res.writeHead(401).end(KEY);
+      if (mode === 'redirect') return res.writeHead(307, {Location: `${origin}/api`}).end();
+      res.writeHead(200, {'Content-Type': 'audio/wav', 'request-id': 'eleven-request-1'});
+      if (mode === 'download-slow') return res.write(wav.subarray(0, 44));
+      return res.end(mode === 'invalid-audio' ? '<html>error</html>' : wav);
+    }
     if (url.pathname === '/audio.wav') {
       if (mode === 'download-slow') return;
       if (mode === 'download-error') {
@@ -70,12 +77,25 @@ async function fixture(t) {
     await new Promise((resolve) => server.close(resolve));
     await rm(directory, {recursive: true, force: true});
   });
-  const env = {DASHSCOPE_API_KEY: KEY, QWEN_TTS_ENDPOINT: `${origin}/api`};
+  const env = {TTS_PROVIDER: 'qwen-tts', DASHSCOPE_API_KEY: KEY, QWEN_TTS_ENDPOINT: `${origin}/api`};
   const client = (mode, extra = {}) => createTtsClient({
     envFile,
     env: {...env, QWEN_TTS_ENDPOINT: `${origin}/api?mode=${mode ?? ''}`, ...extra},
   });
-  return {directory, envFile, requests, env, client};
+  const elevenEnv = {
+    ELEVENLABS_API_KEY: KEY,
+    ELEVENLABS_TTS_ENDPOINT: `${origin}/v1/text-to-speech`,
+    ELEVENLABS_VOICE_ID: 'Z9SampleVoiceId',
+  };
+  const elevenClient = (mode, extra = {}) => createTtsClient({
+    envFile,
+    env: {
+      TTS_PROVIDER: 'elevenlabs', ...elevenEnv,
+      ELEVENLABS_TTS_ENDPOINT: `${elevenEnv.ELEVENLABS_TTS_ENDPOINT}?mode=${mode ?? ''}`,
+      ...extra,
+    },
+  });
+  return {directory, envFile, requests, env, client, elevenEnv, elevenClient};
 }
 
 test('sends the documented HTTP payload, downloads WAV without credentials, and returns metadata', async (t) => {
@@ -168,4 +188,85 @@ test('CLI works from another directory for inline text and text files', async (t
   assert.deepEqual(await readFile(path.join(f.directory, 'inline.wav')), wav);
   assert.deepEqual(await readFile(path.join(f.directory, 'file.wav')), wav);
   await assert.rejects(run(process.execPath, [cli, '--text', '你好', '--text-file', 'narration.txt', '--out', 'bad.wav'], options));
+});
+
+test('ElevenLabs sends an authenticated convert request and saves the WAV returned directly', async (t) => {
+  const f = await fixture(t);
+  const tts = f.elevenClient();
+  const output = path.join(f.directory, 'nested', 'voice.wav');
+  const result = await tts.synthesizeToFile('  你好  ', output);
+  assert.equal(tts.provider, 'elevenlabs');
+  assert.equal(f.requests.length, 1);
+  const [request] = f.requests;
+  assert.equal(request.method, 'POST');
+  assert.equal(request.path, '/v1/text-to-speech/Z9SampleVoiceId');
+  assert.equal(request.format, 'wav_24000');
+  assert.equal(request.headers['xi-api-key'], KEY);
+  assert.equal(request.headers.authorization, undefined);
+  assert.deepEqual(JSON.parse(request.body), {text: '你好', model_id: 'eleven_multilingual_v2'});
+  assert.deepEqual(await readFile(output), wav);
+  assert.equal(result.requestId, 'eleven-request-1');
+  assert.equal(JSON.stringify(tts.config).includes(KEY), false);
+  assert.deepEqual(await readdir(path.dirname(output)), ['voice.wav']);
+});
+
+test('provider selection preserves Qwen defaults and lets the caller override the environment', async (t) => {
+  const f = await fixture(t);
+  const {TTS_PROVIDER, ...env} = f.env;
+  const settings = {...env, ...f.elevenEnv};
+  assert.equal(createTtsClient({envFile: f.envFile, env: settings}).provider, TTS_PROVIDER);
+  await writeFile(f.envFile, 'TTS_PROVIDER=elevenlabs\nELEVENLABS_TTS_MODEL=eleven_flash_v2_5\n');
+  const tts = createTtsClient({envFile: f.envFile, env: settings});
+  await tts.synthesize('你好', {voice: 'AnotherVoice1', language: 'zh'});
+  assert.equal(f.requests[0].path, '/v1/text-to-speech/AnotherVoice1');
+  assert.deepEqual(JSON.parse(f.requests[0].body), {
+    text: '你好', model_id: 'eleven_flash_v2_5', language_code: 'zh',
+  });
+  assert.equal(createTtsClient({envFile: f.envFile, env: {...settings, TTS_PROVIDER}}).provider, TTS_PROVIDER);
+  assert.equal(createTtsClient({envFile: f.envFile, env: {...settings, TTS_PROVIDER}, provider: 'elevenlabs'}).provider, 'elevenlabs');
+  assert.throws(() => createTtsClient({envFile: f.envFile, env: settings, provider: 'typo'}), /TTS_PROVIDER/);
+});
+
+test('ElevenLabs validates its own credentials and rejects invalid arguments before synthesis', async (t) => {
+  const f = await fixture(t);
+  assert.throws(() => f.elevenClient('', {ELEVENLABS_API_KEY: ''}), /ELEVENLABS_API_KEY/);
+  assert.throws(() => f.elevenClient('', {ELEVENLABS_TTS_TIMEOUT_MS: '0'}), /ELEVENLABS_TTS_TIMEOUT_MS/);
+  const tts = f.elevenClient('', {ELEVENLABS_VOICE_ID: ''});
+  await assert.rejects(tts.synthesize('你好'), /ELEVENLABS_VOICE_ID/);
+  await assert.rejects(tts.synthesize('  ', {voice: 'AnotherVoice1'}), /不能为空/);
+  await assert.rejects(tts.synthesize('你好', {voice: '..'}), /音色 ID/);
+  await assert.rejects(tts.synthesize('你好', {voice: 'AnotherVoice1', language: 'zh'}), /eleven_multilingual_v2/);
+  await assert.rejects(tts.synthesizeToFile('你好', 'voice.mp3'), /wav/);
+  assert.equal(f.requests.length, 0);
+});
+
+test('ElevenLabs handles HTTP errors, redirects, invalid audio and stalled bodies without replacing existing output', async (t) => {
+  const f = await fixture(t);
+  const output = path.join(f.directory, 'voice.wav');
+  await writeFile(output, wav);
+  for (const [mode, message] of [
+    ['http-error', /HTTP 401/], ['redirect', /合成失败/],
+    ['invalid-audio', /WAV/], ['download-slow', /超时/],
+  ]) {
+    const tts = f.elevenClient(mode, {ELEVENLABS_TTS_TIMEOUT_MS: mode === 'download-slow' ? '50' : '5000'});
+    await assert.rejects(tts.synthesizeToFile('你好', output), (error) => {
+      assert.match(error.message, message);
+      assert.equal(error.message.includes(KEY), false);
+      return true;
+    });
+    assert.deepEqual(await readFile(output), wav);
+  }
+  assert.equal(f.requests.length, 4);
+  assert.deepEqual((await readdir(f.directory)).sort(), ['.env.tts', 'voice.wav']);
+});
+
+test('CLI opts in to ElevenLabs and accepts a per-call voice ID with no configured default', async (t) => {
+  const f = await fixture(t);
+  const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url));
+  await run(process.execPath, [cli, '--provider', 'elevenlabs', '--text', '你好', '--voice', 'AnotherVoice1', '--out', 'voice.wav'], {
+    cwd: f.directory,
+    env: {...process.env, ...f.elevenEnv, ELEVENLABS_VOICE_ID: '', TTS_PROVIDER: 'qwen-tts', DASHSCOPE_API_KEY: ''},
+  });
+  assert.equal(f.requests[0].path, '/v1/text-to-speech/AnotherVoice1');
+  assert.deepEqual(await readFile(path.join(f.directory, 'voice.wav')), wav);
 });

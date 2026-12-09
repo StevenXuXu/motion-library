@@ -75,7 +75,7 @@ motion-library/
 | `node_modules/.remotion/` | 全仓共享的渲染浏览器 | 首次加载视频项目配置时自动下载；也可在根目录执行 `npm run browser:ensure` |
 | `node_modules/.cache/webpack/<project>/` | 按项目分隔的编译缓存，保留 Remotion 的环境、版本和配置哈希隔离 | 构建或启动 Studio 时自动生成 |
 | `.agents/` | 本地 Remotion Agent Skills 目录（`.agents/skills/`） | 参照根目录 `skills-lock.json` 通过 Remotion skills CLI 安装恢复 |
-| `.env.tts` | 本机百炼 API Key、模型、音色及接口配置 | 复制 `.env.tts.example` 并填写密钥 |
+| `.env.tts` | 本机 TTS API Key、模型、音色及接口配置 | 复制 `.env.tts.example` 并填写所用供应商的密钥 |
 | `proj/*/public/`、`proj/*/audio/` | 各视频项目的配音、背景音等大体积音频资源目录 | 运行对应项目 `scripts/` 下的音频生成脚本（如 `generate-voiceover.mjs`、`generate-audio.mjs`） |
 | `proj/*/assets/`、`proj/*/src/assets/` | 各视频项目的插图、照片等大体积图片素材目录 | 按项目素材清单在本地准备对应图片文件 |
 | `proj/*/tmp-tts/` | 语音合成过程中的临时切片目录 | 脚本运行期间自动创建并在结束后清理 |
@@ -130,9 +130,9 @@ node proj/study-math/scripts/generate-audio.mjs
 
 ---
 
-## 统一 TTS 模块（Qwen-TTS HTTP API）
+## 统一 TTS 模块（Qwen-TTS / ElevenLabs）
 
-**后续所有项目的 TTS 配音统一使用 `scripts/tts/index.mjs`，不要各自直连供应商或另加 Edge TTS / 系统语音实现。** 现有 `study-math`、`buffett-estate` 和 `washington-history` 的配音脚本已迁移到该模块。
+项目配音统一使用 `scripts/tts/index.mjs`，包括 `study-math`、`buffett-estate`、`washington-history` 和 `bitcoin-crash`。默认使用 Qwen-TTS，可按次切换到 ElevenLabs。两者都输出 WAV，供现有的音频后处理和字幕时长计算使用。
 
 需要 **Node.js 22+**。模块使用内置 `fetch` 和环境变量解析，无额外 SDK 依赖；它仅供 Node.js 生成脚本使用，不要在 Remotion/React 浏览器组件或 `src/index.ts` 中导入，以免把服务端配置带入前端。
 
@@ -144,18 +144,23 @@ node proj/study-math/scripts/generate-audio.mjs
 cp -n .env.tts.example .env.tts
 ```
 
-在 `.env.tts` 中填写 `DASHSCOPE_API_KEY`；该文件已被 Git 忽略，模板不含密钥，可以提交。
+在已被 Git 忽略的 `.env.tts` 中填写所用供应商的 API Key。已有配置可以直接追加 ElevenLabs 配置项。
 
 | 变量 | 默认值 / 用途 |
 | --- | --- |
-| `DASHSCOPE_API_KEY` | 必填，阿里云百炼 API Key |
+| `TTS_PROVIDER` | `qwen-tts`，可设为 `elevenlabs` |
+| `DASHSCOPE_API_KEY` | 使用 Qwen-TTS 时必填，阿里云百炼 API Key |
 | `QWEN_TTS_ENDPOINT` | 北京地域的完整 HTTP API URL，见模板；其他地域须替换为匹配的地址与 Key |
 | `QWEN_TTS_MODEL` | `qwen3-tts-flash` |
 | `QWEN_TTS_VOICE` | `Cherry` |
 | `QWEN_TTS_LANGUAGE` | `Chinese`，也支持 `English`、`Auto` 等官方语种值 |
 | `QWEN_TTS_TIMEOUT_MS` | `120000`，每次合成/音频下载请求的超时毫秒数 |
+| `ELEVENLABS_API_KEY` | 使用 ElevenLabs 时必填，密钥需有 Text to Speech 权限 |
+| `ELEVENLABS_VOICE_ID` | ElevenLabs 音色 ID，可通过 `--voice` 或调用参数按次指定 |
+| `ELEVENLABS_TTS_MODEL` | `eleven_multilingual_v2`，自动识别语种 |
+| `ELEVENLABS_TTS_TIMEOUT_MS` | `120000`，包括接收完整音频在内的请求超时毫秒数 |
 
-模块始终定位根目录 `.env.tts`，从项目子目录执行也能加载；同名进程环境变量优先。密钥获取与地域说明见 [百炼 API Key 文档](https://help.aliyun.com/zh/model-studio/get-api-key)，请求参数见 [Qwen-TTS HTTP API 官方文档](https://help.aliyun.com/zh/model-studio/qwen-tts-api)。
+模块从仓库根目录加载 `.env.tts`，同名进程环境变量优先。CLI 的 `--provider` 和 `createTtsClient({provider})` 优先于 `TTS_PROVIDER`。密钥和接口说明见 [百炼 API Key 文档](https://help.aliyun.com/zh/model-studio/get-api-key)、[Qwen-TTS HTTP API](https://help.aliyun.com/zh/model-studio/qwen-tts-api)、[ElevenLabs API 身份验证](https://elevenlabs.io/docs/zh/api-reference/authentication)和 [ElevenLabs 创建语音](https://elevenlabs.io/docs/zh/api-reference/text-to-speech/convert)。
 
 ### 命令行生成
 
@@ -166,10 +171,16 @@ npm run tts -- --text "你好，欢迎观看本期视频。" --out proj/study-ma
 # 读取 UTF-8 文本文件；可按次覆盖音色、语种
 npm run tts -- --text-file narration.txt --out proj/study-math/public/demo.wav --voice Cherry --language Chinese
 
+# 使用 ElevenLabs 生成 WAV，音色取自 ELEVENLABS_VOICE_ID
+npm run tts -- --provider elevenlabs --text "你好，欢迎观看本期视频。" --out proj/study-math/public/elevenlabs-demo.wav
+
 # 重建现有项目配音（同时按新音频时长更新 narration.json 的字幕与时间轴）
 npm run generate:voiceover -w study-math
 npm run generate:voiceover -w buffett-estate
 npm run prepare:audio -w washington-history
+
+# 仅本次项目配音启用 ElevenLabs
+TTS_PROVIDER=elevenlabs npm run generate:voiceover -w study-math
 
 # 离线测试：本地 HTTP 模拟服务，不需要真实密钥，也不消耗额度
 npm run test:tts
@@ -188,9 +199,14 @@ await tts.synthesizeToFile('本段旁白。', fileURLToPath(new URL('../public/n
 
 // 需要自行处理音频时：返回 Buffer 及 requestId、audioId、usage 等元数据
 const {audio, requestId} = await tts.synthesize('下一段旁白。', {voice: 'Cherry', language: 'Chinese'});
+
+const elevenlabs = createTtsClient({provider: 'elevenlabs'});
+const sample = await elevenlabs.synthesize('这是 ElevenLabs 生成的旁白。');
 ```
 
-每次输入最多 **600 字符**，长旁白应按句分段调用。模块采用非流式 HTTP 合成，并立即下载完整 WAV，避免依赖 24 小时后过期的临时 URL；文件写入成功后才替换目标文件。需要 MP3 或调整语速时在项目脚本中用 ffmpeg 后处理。现有脚本保留原来的停顿、去静音和语速倍率，使用新音频实际时长重新计算字幕；重新生成配音后应同步重建背景音并重新渲染视频。已有音频不会自动重新生成。
+Qwen-TTS 每次输入最多 **600 字符**，模块会立即从临时 URL 下载 WAV。ElevenLabs 直接返回 `wav_24000` 音频，字符上限取决于模型。使用支持强制指定语种的 ElevenLabs 模型时，可通过 `--language zh` 或 `synthesize(text, {language: 'zh'})` 指定语种。默认的 `eleven_multilingual_v2` 自动识别语种。更换音色时传入 Voice ID。模型和语种支持见 [ElevenLabs 模型文档](https://elevenlabs.io/docs/zh/overview/models)。
+
+两个供应商都在完整写入 WAV 后才替换目标文件。需要 MP3 或调整语速时在项目脚本中用 ffmpeg 后处理。现有脚本按新音频的实际时长计算字幕。重新生成配音后应同步重建背景音并重新渲染视频。
 
 缺少密钥或配置无效时会在请求前报错；网络、HTTP 和业务错误会中止生成。模块不自动重试付费合成请求，失败后请检查配置/额度再手动重跑。
 
