@@ -1,0 +1,13 @@
+{
+  "name": "12-motions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "这12种动效，你一定见过：极简黑红白自指式动态排版",
+  "scripts": {
+    "audio": "node --disable-warning=ExperimentalWarning scripts/audio.mjs",
+    "dev": "npm run audio && remotion studio",
+    "render": "npm run audio && remotion render TwelveMotions out/12-motions.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}
