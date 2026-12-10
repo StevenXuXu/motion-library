@@ -21,4 +21,5 @@ proj/*/audio/
 proj/*/assets/
 proj/*/src/assets/
 proj/*/tmp-tts/
+proj/*/media/
 *.log

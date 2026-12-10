@@ -1,0 +1,17 @@
+{
+  "winner": "1x_quarter_67.5bpm",
+  "reason": "100% transient match across all 28 quarter-note kick/snare beats (even=kick, odd=snare), mean_abs < 10ms, zero drift.",
+  "candidates": [
+    {
+      "label": "1x_quarter_67.5bpm",
+      "bpm": 67.523,
+      "t0": 0.13176,
+      "T": 0.888586,
+      "match_pct": 100,
+      "mean_abs_ms": 8.63,
+      "max_abs_ms": 39.55,
+      "drift_ms": 0,
+      "beat0_valid": true
+    }
+  ]
+}
