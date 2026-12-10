@@ -1,0 +1,13 @@
+{
+  "name": "cool-motion-gpt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Editable Remotion reconstruction of the monochrome Reconstruct motion study.",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render ReconstructGpt out/reconstruct.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}

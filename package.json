@@ -32,7 +32,10 @@
     "render:bitcoin-crash": "npm run render --workspace=bitcoin-crash",
     "dev:cool-motion-gemini": "npm run dev --workspace=cool-motion-gemini",
     "build:cool-motion-gemini": "npm run build --workspace=cool-motion-gemini",
-    "render:cool-motion-gemini": "npm run render --workspace=cool-motion-gemini"
+    "render:cool-motion-gemini": "npm run render --workspace=cool-motion-gemini",
+    "dev:cool-motion-gpt": "npm run dev --workspace=cool-motion-gpt",
+    "build:cool-motion-gpt": "npm run build --workspace=cool-motion-gpt",
+    "render:cool-motion-gpt": "npm run render --workspace=cool-motion-gpt"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",
