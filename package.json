@@ -29,7 +29,10 @@
     "render:washington-history": "npm run render --workspace=washington-history",
     "dev:bitcoin-crash": "npm run dev --workspace=bitcoin-crash",
     "build:bitcoin-crash": "npm run build --workspace=bitcoin-crash",
-    "render:bitcoin-crash": "npm run render --workspace=bitcoin-crash"
+    "render:bitcoin-crash": "npm run render --workspace=bitcoin-crash",
+    "dev:cool-motion-gemini": "npm run dev --workspace=cool-motion-gemini",
+    "build:cool-motion-gemini": "npm run build --workspace=cool-motion-gemini",
+    "render:cool-motion-gemini": "npm run render --workspace=cool-motion-gemini"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",

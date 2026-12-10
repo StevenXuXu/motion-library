@@ -1,0 +1,13 @@
+{
+  "name": "cool-motion-gemini",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reconstruct — Minimalist monochrome graphic motion study (replica of BV1P84y1274j)",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render Reconstruct out/reconstruct.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}
