@@ -1,0 +1,12 @@
+{
+  "name": "circle-gemini",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《圆》 motion graphics replication project built with Remotion.",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion bundle src/index.ts",
+    "render": "remotion render src/index.ts CircleGemini out/circle-gemini.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}

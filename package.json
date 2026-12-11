@@ -35,7 +35,10 @@
     "render:cool-motion-gemini": "npm run render --workspace=cool-motion-gemini",
     "dev:cool-motion-gpt": "npm run dev --workspace=cool-motion-gpt",
     "build:cool-motion-gpt": "npm run build --workspace=cool-motion-gpt",
-    "render:cool-motion-gpt": "npm run render --workspace=cool-motion-gpt"
+    "render:cool-motion-gpt": "npm run render --workspace=cool-motion-gpt",
+    "dev:circle-gemini": "npm run dev --workspace=circle-gemini",
+    "build:circle-gemini": "npm run build --workspace=circle-gemini",
+    "render:circle-gemini": "npm run render --workspace=circle-gemini"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",
