@@ -8,6 +8,8 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "render": "remotion render Reconstruct out/reconstruct.mp4",
+    "render:compare-horizontal": "remotion render CompareHorizontal out/reconstruct-compare-horizontal.mp4",
+    "render:compare-vertical": "remotion render CompareVertical out/reconstruct-compare-vertical.mp4",
     "typecheck": "tsc --noEmit"
   }
 }
