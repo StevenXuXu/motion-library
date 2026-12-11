@@ -1,0 +1,13 @@
+{
+  "name": "circle-gpt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Procedural monochrome circle animation for Remotion.",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render CircleGpt out/circle-gpt.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}
