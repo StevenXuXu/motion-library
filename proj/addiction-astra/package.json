@@ -1,0 +1,16 @@
+{
+  "name": "addiction-astra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Addiction — hand-drawn motion study in Remotion",
+  "scripts": {
+    "audio": "node scripts/audio.mjs",
+    "predev": "npm run audio",
+    "dev": "remotion studio src/index.ts",
+    "prebuild": "npm run audio",
+    "build": "remotion bundle src/index.ts",
+    "prerender": "npm run audio",
+    "render": "remotion render src/index.ts AddictionAstra out/addiction-astra.mp4 --crf=15 --audio-bitrate=320k",
+    "typecheck": "tsc --noEmit"
+  }
+}
