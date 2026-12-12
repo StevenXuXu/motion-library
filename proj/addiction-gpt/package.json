@@ -1,0 +1,13 @@
+{
+  "name": "addiction-gpt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frame-driven Remotion reconstruction of the Addiction motion study.",
+  "scripts": {
+    "dev": "node prepare-audio.mjs && remotion studio",
+    "build": "node prepare-audio.mjs && remotion bundle",
+    "render": "node prepare-audio.mjs && remotion render AddictionGpt out/addiction-gpt.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}
