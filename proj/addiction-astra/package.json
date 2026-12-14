@@ -11,6 +11,11 @@
     "build": "remotion bundle src/index.ts",
     "prerender": "npm run audio",
     "render": "remotion render src/index.ts AddictionAstra out/addiction-astra.mp4 --crf=15 --audio-bitrate=320k",
+    "prepare:compare": "node scripts/prepare-compare.mjs",
+    "prerender:compare-horizontal": "npm run prepare:compare",
+    "render:compare-horizontal": "remotion render src/index.ts CompareHorizontal out/addiction-compare-horizontal.mp4 --crf=17 --audio-bitrate=320k --pixel-format=yuv420p",
+    "prerender:compare-vertical": "npm run prepare:compare",
+    "render:compare-vertical": "remotion render src/index.ts CompareVertical out/addiction-compare-vertical.mp4 --crf=17 --audio-bitrate=320k --pixel-format=yuv420p",
     "typecheck": "tsc --noEmit"
   }
 }
