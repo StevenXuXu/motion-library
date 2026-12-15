@@ -41,7 +41,13 @@
     "render:circle-gemini": "npm run render --workspace=circle-gemini",
     "dev:addiction-astra": "npm run dev --workspace=addiction-astra",
     "build:addiction-astra": "npm run build --workspace=addiction-astra",
-    "render:addiction-astra": "npm run render --workspace=addiction-astra"
+    "render:addiction-astra": "npm run render --workspace=addiction-astra",
+    "dev:addiction-ds": "npm run dev --workspace=addiction-ds",
+    "build:addiction-ds": "npm run build --workspace=addiction-ds",
+    "render:addiction-ds": "npm run render --workspace=addiction-ds",
+    "dev:addiction-ds1214": "npm run dev --workspace=addiction-ds1214",
+    "build:addiction-ds1214": "npm run build --workspace=addiction-ds1214",
+    "render:addiction-ds1214": "npm run render --workspace=addiction-ds1214"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",

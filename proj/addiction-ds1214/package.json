@@ -1,0 +1,16 @@
+{
+  "name": "addiction-ds1214",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render Addiction out/addiction-ds1214.mp4",
+    "render:half": "remotion render Addiction out/addiction-ds1214-half.mp4 --scale 0.5 --crf 24",
+    "still": "remotion still Addiction",
+    "prepare:audio": "node scripts/prepare-audio.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepare:textures": "node scripts/prepare-textures.mjs",
+    "prepare:all": "npm run prepare:audio && npm run prepare:textures"
+  }
+}

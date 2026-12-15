@@ -1,0 +1,15 @@
+{
+  "name": "addiction-ds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blip-inspired stream-of-consciousness motion graphic about screen addiction — rebuilt from scratch in Remotion.",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render AddictionDS out/addiction-ds.mp4 --audio-codec=aac --crf=16",
+    "render:preview": "remotion render AddictionDS out/addiction-ds-preview.mp4 --scale=0.5 --crf=24",
+    "preview": "remotion still AddictionDS out/preview --scale=0.5",
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "typecheck": "tsc --noEmit"
+  }
+}

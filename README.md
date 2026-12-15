@@ -219,6 +219,7 @@ Qwen-TTS 每次输入最多 **600 字符**，模块会立即从临时 URL 下载
 | `proj/study-math` | `study-math` | 黎曼猜想（The Riemann Hypothesis）6 幕数学科普动效视频（含配音字幕与同步环境音） | `RiemannHypothesis` |
 | `proj/buffett-estate` | `buffett-estate` | 沃伦·巴菲特遗产分配深度解析 6 幕黑白半调版画风动效视频（含 16:9 横屏版与 9:16 手机竖屏版、权威信源清单、配音字幕与同步配乐） | `BuffettEstate` / `BuffettEstateMobile` |
 | `proj/washington-history` | `washington-history` | 华盛顿特区历史地图巡游：真实地理底图、四座 3D 地标、中文历史简介与配音，64 秒 | `WashingtonHistory` |
+| `proj/addiction-ds1214` | `addiction-ds1214` | 手机成瘾主题 58.5 秒彩色扁平插画动效短片（通知堆叠、马桶/桌面刷屏、UFO 光束、万花筒、图标拼贴、丝带旋涡、线条结尾），含配乐与胶片颗粒 | `Addiction` |
 
 ---
 
