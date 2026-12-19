@@ -1,0 +1,14 @@
+{
+  "name": "two-stroke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《二笔画》 (Two-Stroke) core motion graphics replication built with Remotion.",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion bundle src/index.ts",
+    "render": "remotion render src/index.ts TwoStroke out/two-stroke.mp4",
+    "generate:audio": "node scripts/generate-audio.mjs",
+    "test": "node --test scripts/pathEngine.test.mjs",
+    "typecheck": "tsc --noEmit"
+  }
+}
